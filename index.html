@@ -438,6 +438,42 @@ cursor:not-allowed;
 }
 
 
+
+/* STATUS DAS UGD */
+.status-seta{
+    position:absolute;
+    bottom:3px;
+    right:6px;
+    font-size:14px;
+    font-weight:bold;
+    z-index:2;
+}
+
+.status-operando{
+    background:#00843D !important;
+    color:white;
+}
+
+.status-restricao{
+    background:#FFD100 !important;
+    color:#111;
+}
+
+.status-mecanica{
+    background:#f28c00 !important;
+    color:white;
+}
+
+.status-indisponivel{
+    background:#d00000 !important;
+    color:white;
+}
+
+.status-substituicao{
+    background:#111 !important;
+    color:white;
+}
+
 /* CELULAR */
 
 @media(max-width:768px){
@@ -617,7 +653,9 @@ function bloco(codigo,numero,grande=false){
 return `
 
 
-<div class="bloco ${grande ? "grande":""}"
+<div class="bloco ${grande ? "grande":""} status-operando"
+
+id="ugd-${numero}"
 
 onclick="abrirUGD('${numero}')">
 
@@ -635,6 +673,15 @@ ${codigo}
 <div class="numero">
 
 ${numero}
+
+</div>
+
+
+<div class="status-seta"
+
+onclick="event.stopPropagation(); mudarStatus('${numero}')">
+
+↻
 
 </div>
 
@@ -948,6 +995,62 @@ document
 
 
 let ugdSelecionada="";
+
+
+const statusUGD = [
+    {
+        nome: "OPERANDO",
+        classe: "status-operando"
+    },
+    {
+        nome: "OPERANDO COM RESTRIÇÃO",
+        classe: "status-restricao"
+    },
+    {
+        nome: "MANUTENÇÃO MECÂNICA",
+        classe: "status-mecanica"
+    },
+    {
+        nome: "INDISPONÍVEL",
+        classe: "status-indisponivel"
+    },
+    {
+        nome: "SUBSTITUIÇÃO",
+        classe: "status-substituicao"
+    }
+];
+
+
+function mudarStatus(numero){
+
+    const caixa = document.getElementById("ugd-" + numero);
+
+    if(!caixa) return;
+
+    let statusAtual = statusUGD.findIndex(status =>
+        caixa.classList.contains(status.classe)
+    );
+
+    let proximoStatus = statusAtual + 1;
+
+    if(proximoStatus >= statusUGD.length){
+        proximoStatus = 0;
+    }
+
+    statusUGD.forEach(status => {
+        caixa.classList.remove(status.classe);
+    });
+
+    caixa.classList.add(statusUGD[proximoStatus].classe);
+
+    console.log(
+        "UGD-" + numero,
+        statusUGD[proximoStatus].nome
+    );
+}
+
+
+
 
 
 

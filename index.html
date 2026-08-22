@@ -148,6 +148,7 @@ h1{
 .bloco{
 
     height:75px;
+     position:relative;
 
     border:3px solid #111;
 
@@ -190,15 +191,17 @@ h1{
 
 .contador{
 
-    height:20px;
+    position:absolute;
+
+    top:3px;
+
+    right:8px;
 
     font-size:18px;
 
     font-weight:900;
 
     color:#d00000;
-
-    text-align:center;
 
 }
 
@@ -1475,7 +1478,7 @@ margin-top:10px;
 
 
 
-<b>Data:</b> ${item.data}
+<b>Data:</b> ${new Date(item.data).toLocaleDateString("pt-BR")}
 
 <br>
 

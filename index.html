@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -148,7 +149,7 @@ h1{
 .bloco{
 
     height:75px;
-     position:relative;
+    position:relative;
 
     border:3px solid #111;
 
@@ -221,6 +222,20 @@ h1{
     font-size:38px;
     font-weight:900;
     color:white;
+
+}
+
+
+/* STATUS ESCRITO */
+
+.texto-status{
+
+    font-size:11px;
+    font-weight:900;
+    text-align:center;
+    margin-top:2px;
+    max-width:95%;
+    line-height:12px;
 
 }
 
@@ -440,39 +455,58 @@ cursor:not-allowed;
 
 
 /* STATUS DAS UGD */
+
 .status-seta{
+
     position:absolute;
     bottom:3px;
     right:6px;
     font-size:14px;
     font-weight:bold;
     z-index:2;
+
 }
+
 
 .status-operando{
+
     background:#00843D !important;
     color:white;
+
 }
+
 
 .status-restricao{
+
     background:#FFD100 !important;
     color:#111;
+
 }
+
 
 .status-mecanica{
+
     background:#f28c00 !important;
     color:white;
+
 }
+
 
 .status-indisponivel{
+
     background:#d00000 !important;
     color:white;
+
 }
 
+
 .status-substituicao{
+
     background:#111 !important;
     color:white;
+
 }
+
 
 /* CELULAR */
 
@@ -547,7 +581,9 @@ height:160px;
 
 </style>
 
-</head> <body>
+</head>
+
+<body>
 
 
 <div class="container">
@@ -570,7 +606,6 @@ Oliveira Energia
 <small>Desde 1972</small>
 
 </div>
-
 
 
 <h1>
@@ -673,6 +708,13 @@ ${codigo}
 <div class="numero">
 
 ${numero}
+
+</div>
+
+
+<div class="texto-status" id="status-${numero}">
+
+OPERANDO
 
 </div>
 
@@ -819,7 +861,6 @@ item[2]
 html+="</div>";
 
 
-
 document
 
 .getElementById("superior")
@@ -827,10 +868,7 @@ document
 .innerHTML+=html;
 
 
-
 });
-
-
 
 
 
@@ -842,7 +880,6 @@ document
 
 
 const inferior=[
-
 
 
 [
@@ -866,7 +903,6 @@ const inferior=[
 ["550-0596","36"]
 
 ],
-
 
 
 
@@ -894,7 +930,6 @@ const inferior=[
 
 
 
-
 [
 
 ["550-0028R","02"],
@@ -916,7 +951,6 @@ const inferior=[
 ["550-0209R","34"]
 
 ],
-
 
 
 
@@ -955,7 +989,6 @@ inferior.forEach(coluna=>{
 let html="<div class='coluna-inferior'>";
 
 
-
 coluna.forEach(item=>{
 
 
@@ -974,13 +1007,11 @@ item[1]
 html+="</div>";
 
 
-
 document
 
 .getElementById("inferior")
 
 .innerHTML+=html;
-
 
 
 });
@@ -998,60 +1029,276 @@ let ugdSelecionada="";
 
 
 const statusUGD = [
+
     {
+
         nome: "OPERANDO",
+
         classe: "status-operando"
+
     },
+
     {
+
         nome: "OPERANDO COM RESTRIÇÃO",
+
         classe: "status-restricao"
+
     },
+
     {
+
         nome: "MANUTENÇÃO MECÂNICA",
+
         classe: "status-mecanica"
+
     },
+
     {
+
         nome: "INDISPONÍVEL",
+
         classe: "status-indisponivel"
+
     },
+
     {
+
         nome: "SUBSTITUIÇÃO",
+
         classe: "status-substituicao"
+
     }
+
 ];
+
+
+
+// =====================================
+// MUDAR STATUS
+// =====================================
 
 
 function mudarStatus(numero){
 
-    const caixa = document.getElementById("ugd-" + numero);
+
+    const caixa =
+        document.getElementById("ugd-" + numero);
+
 
     if(!caixa) return;
 
-    let statusAtual = statusUGD.findIndex(status =>
-        caixa.classList.contains(status.classe)
-    );
 
-    let proximoStatus = statusAtual + 1;
+    let statusAtual =
+        statusUGD.findIndex(status =>
+
+            caixa.classList.contains(
+                status.classe
+            )
+
+        );
+
+
+    let proximoStatus =
+        statusAtual + 1;
+
 
     if(proximoStatus >= statusUGD.length){
+
         proximoStatus = 0;
+
     }
 
+
+    const novoStatus =
+        statusUGD[proximoStatus];
+
+
+    // Remove status anterior
+
     statusUGD.forEach(status => {
-        caixa.classList.remove(status.classe);
+
+        caixa.classList.remove(
+            status.classe
+        );
+
     });
 
-    caixa.classList.add(statusUGD[proximoStatus].classe);
+
+    // Aplica novo status
+
+    caixa.classList.add(
+        novoStatus.classe
+    );
+
+
+    // Atualiza texto
+
+    const textoStatus =
+        document.getElementById(
+            "status-" + numero
+        );
+
+
+    if(textoStatus){
+
+        textoStatus.innerHTML =
+            novoStatus.nome;
+
+    }
+
 
     console.log(
+
         "UGD-" + numero,
-        statusUGD[proximoStatus].nome
+
+        novoStatus.nome
+
     );
+
+
+    // =====================================
+    // SALVAR STATUS
+    // =====================================
+
+    fetch(API, {
+
+        method:"POST",
+
+        body:JSON.stringify({
+
+            tipo:"status",
+
+            ugd:
+                "UGD-" +
+                String(numero).padStart(2,"0"),
+
+            status:
+                novoStatus.nome
+
+        })
+
+    })
+
+    .then(res => res.json())
+
+    .then(resultado => {
+
+        console.log(
+            "Status salvo:",
+            resultado
+        );
+
+    })
+
+    .catch(erro => {
+
+        console.log(
+            "Erro ao salvar status:",
+            erro
+        );
+
+    });
+
 }
 
 
 
+// =====================================
+// CARREGAR STATUS SALVOS
+// =====================================
 
+
+function carregarStatus(){
+
+
+    fetch(API + "?tipo=status")
+
+    .then(res => res.json())
+
+    .then(statusSalvos => {
+
+
+        Object.keys(statusSalvos).forEach(ugd => {
+
+
+            const numero =
+                ugd.replace("UGD-","");
+
+
+            const caixa =
+                document.getElementById(
+                    "ugd-" + numero
+                );
+
+
+            if(!caixa) return;
+
+
+            const nomeStatus =
+                statusSalvos[ugd];
+
+
+            const statusEncontrado =
+                statusUGD.find(status =>
+
+                    status.nome === nomeStatus
+
+                );
+
+
+            if(!statusEncontrado) return;
+
+
+            // Remove todos os status
+
+            statusUGD.forEach(status => {
+
+                caixa.classList.remove(
+                    status.classe
+                );
+
+            });
+
+
+            // Aplica status salvo
+
+            caixa.classList.add(
+                statusEncontrado.classe
+            );
+
+
+            // Atualiza texto
+
+            const textoStatus =
+                document.getElementById(
+                    "status-" + numero
+                );
+
+
+            if(textoStatus){
+
+                textoStatus.innerHTML =
+                    statusEncontrado.nome;
+
+            }
+
+
+        });
+
+
+    })
+
+    .catch(erro => {
+
+        console.log(
+            "Erro ao carregar status:",
+            erro
+        );
+
+    });
+
+}
 
 
 
@@ -1065,9 +1312,11 @@ const API =
 "https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec";
 
 
+
 // =====================================
 // CONTADOR DE OCORRÊNCIAS
 // =====================================
+
 
 function carregarContadores(){
 
@@ -1084,20 +1333,18 @@ fetch(API)
 let contagem={};
 
 
-
 lista.forEach(item=>{
 
 
-let numero=item.ugd.replace("UGD-","");
-
+let numero =
+    item.ugd.replace("UGD-","");
 
 
 if(!contagem[numero]){
 
-contagem[numero]=0;
+    contagem[numero]=0;
 
 }
-
 
 
 contagem[numero]++;
@@ -1106,17 +1353,19 @@ contagem[numero]++;
 });
 
 
-
 Object.keys(contagem).forEach(ugd=>{
 
 
-let campo=document.getElementById("cont-"+ugd);
-
+let campo =
+    document.getElementById(
+        "cont-"+ugd
+    );
 
 
 if(campo){
 
-campo.innerHTML=contagem[ugd];
+    campo.innerHTML =
+        contagem[ugd];
 
 }
 
@@ -1130,7 +1379,10 @@ campo.innerHTML=contagem[ugd];
 .catch(erro=>{
 
 
-console.log("Erro contador:",erro);
+console.log(
+    "Erro contador:",
+    erro
+);
 
 
 });
@@ -1142,6 +1394,7 @@ console.log("Erro contador:",erro);
 
 carregarContadores();
 
+carregarStatus();
 
 
 
@@ -1158,11 +1411,15 @@ function abrirUGD(numero){
 ugdSelecionada=numero;
 
 
-document.getElementById("modal").style.display="flex";
+document.getElementById(
+    "modal"
+).style.display="flex";
 
 
 
-document.getElementById("modalConteudo").innerHTML=`
+document.getElementById(
+    "modalConteudo"
+).innerHTML=`
 
 
 <h2>
@@ -1193,7 +1450,6 @@ onclick="verHistorico()">
 
 
 
-
 <button class="botao fechar"
 
 onclick="fecharModal()">
@@ -1212,8 +1468,6 @@ Fechar
 
 
 
-
-
 // =====================================
 // FORMULÁRIO DE REGISTRO
 // =====================================
@@ -1222,12 +1476,14 @@ Fechar
 function registrarOcorrencia(){
 
 
-let hoje=new Date().toLocaleDateString("pt-BR");
+let hoje =
+    new Date().toLocaleDateString("pt-BR");
 
 
 
-document.getElementById("modalConteudo").innerHTML=`
-
+document.getElementById(
+    "modalConteudo"
+).innerHTML=`
 
 
 <h2>
@@ -1242,7 +1498,6 @@ UGD-${ugdSelecionada}
 
 
 
-
 <label>
 
 Data
@@ -1250,7 +1505,10 @@ Data
 </label>
 
 
-<input id="data" value="${hoje}">
+<input
+    id="data"
+    value="${hoje}"
+>
 
 
 
@@ -1261,9 +1519,11 @@ Colaborador
 </label>
 
 
-<input id="colaborador"
+<input
+    id="colaborador"
 
-placeholder="Nome do colaborador">
+    placeholder="Nome do colaborador"
+>
 
 
 
@@ -1274,84 +1534,85 @@ Descrição
 </label>
 
 
-<textarea id="descricao"
+<textarea
+    id="descricao"
 
-placeholder="Descrição da ocorrência"></textarea>
+    placeholder="Descrição da ocorrência"
+></textarea>
 
 
 
+<button
+    id="btnSalvar"
 
+    class="botao registrar"
 
-<button id="btnSalvar"
-
-class="botao registrar"
-
-onclick="salvarOcorrencia()">
-
+    onclick="salvarOcorrencia()"
+>
 
 💾 Salvar
 
-
 </button>
 
 
 
+<div
+    class="loading-bar"
+    id="barraLoading"
+>
 
-<div class="loading-bar" id="barraLoading">
+<div
+    class="loading-progress"
+    id="progressoLoading"
+>
 
-
-<div class="loading-progress"
-
-id="progressoLoading">
-
+</div>
 
 </div>
 
 
-</div>
 
+<button
+    class="botao fechar"
 
-
-
-
-<button class="botao fechar"
-
-onclick="fecharModal()">
-
+    onclick="fecharModal()"
+>
 
 Cancelar
 
-
 </button>
 
 
-
 `;
-
 
 }
 
 
 
-
-
-
-
 // =====================================
-// SALVAR OCORRÊNCIA COM BARRA
+// SALVAR OCORRÊNCIA
 // =====================================
 
 
 function salvarOcorrencia(){
 
 
+let botao =
+    document.getElementById(
+        "btnSalvar"
+    );
 
-let botao=document.getElementById("btnSalvar");
 
-let barra=document.getElementById("barraLoading");
+let barra =
+    document.getElementById(
+        "barraLoading"
+    );
 
-let progresso=document.getElementById("progressoLoading");
 
+let progresso =
+    document.getElementById(
+        "progressoLoading"
+    );
 
 
 botao.disabled=true;
@@ -1363,9 +1624,7 @@ botao.innerHTML="⏳ Salvando...";
 barra.style.display="block";
 
 
-
 let valor=0;
-
 
 
 let animacao=setInterval(()=>{
@@ -1373,12 +1632,10 @@ let animacao=setInterval(()=>{
 
 if(valor < 90){
 
+    valor+=10;
 
-valor+=10;
-
-
-progresso.style.width=valor+"%";
-
+    progresso.style.width =
+        valor+"%";
 
 }
 
@@ -1387,40 +1644,42 @@ progresso.style.width=valor+"%";
 
 
 
-
-
-
 let dados={
 
 
-ugd:"UGD-"+ugdSelecionada,
+ugd:
+    "UGD-"+ugdSelecionada,
 
 
-data:document.getElementById("data").value,
+data:
+    document.getElementById(
+        "data"
+    ).value,
 
 
-colaborador:document.getElementById("colaborador").value,
+colaborador:
+    document.getElementById(
+        "colaborador"
+    ).value,
 
 
-descricao:document.getElementById("descricao").value
+descricao:
+    document.getElementById(
+        "descricao"
+    ).value
 
 
 };
 
 
 
-
 fetch(API,{
-
 
 method:"POST",
 
-
 body:JSON.stringify(dados)
 
-
 })
-
 
 
 .then(()=>{
@@ -1429,9 +1688,7 @@ body:JSON.stringify(dados)
 clearInterval(animacao);
 
 
-
 progresso.style.width="100%";
-
 
 
 botao.innerHTML="✅ Salvo!";
@@ -1440,30 +1697,27 @@ botao.innerHTML="✅ Salvo!";
 botao.style.background="#006400";
 
 
-
 setTimeout(()=>{
 
 
-alert("Ocorrência registrada com sucesso!");
+alert(
+    "Ocorrência registrada com sucesso!"
+);
 
 
 location.reload();
 
 
-
 },1000);
 
 
-
 })
-
 
 
 .catch(()=>{
 
 
 clearInterval(animacao);
-
 
 
 botao.disabled=false;
@@ -1475,19 +1729,15 @@ botao.innerHTML="💾 Salvar";
 barra.style.display="none";
 
 
-
-alert("Erro ao salvar ocorrência");
+alert(
+    "Erro ao salvar ocorrência"
+);
 
 
 });
 
 
-
 }
-
-
-
-
 
 
 
@@ -1499,8 +1749,9 @@ alert("Erro ao salvar ocorrência");
 function verHistorico(){
 
 
-
-document.getElementById("modalConteudo").innerHTML=`
+document.getElementById(
+    "modalConteudo"
+).innerHTML=`
 
 
 <h2>
@@ -1521,22 +1772,20 @@ Carregando...
 
 
 
-
-
-fetch(API+"?ugd=UGD-"+ugdSelecionada)
-
+fetch(
+    API +
+    "?ugd=UGD-" +
+    ugdSelecionada
+)
 
 
 .then(res=>res.json())
 
 
-
 .then(lista=>{
 
 
-
 let tela=`
-
 
 
 <h2>
@@ -1551,14 +1800,10 @@ Histórico UGD-${ugdSelecionada}
 
 
 
-
-
 lista.reverse().forEach(item=>{
 
 
-
 tela+=`
-
 
 
 <div style="
@@ -1581,22 +1826,24 @@ margin-top:10px;
 
 
 
-<b>Data:</b> ${new Date(item.data).toLocaleDateString("pt-BR")}
+<b>Data:</b>
+
+${new Date(item.data)
+    .toLocaleDateString("pt-BR")}
 
 <br>
 
 
 
-<b>Colaborador:</b> ${item.colaborador}
+<b>Colaborador:</b>
 
-
+${item.colaborador}
 
 <br><br>
 
 
 
 <b>Descrição:</b>
-
 
 
 <p>
@@ -1606,56 +1853,43 @@ ${item.descricao}
 </p>
 
 
-
 </div>
-
 
 
 `;
 
 
-
 });
-
 
 
 
 tela+=`
 
 
+<button
+    class="botao fechar"
 
-<button class="botao fechar"
-
-onclick="fecharModal()">
-
+    onclick="fecharModal()"
+>
 
 Fechar
 
-
 </button>
-
 
 
 `;
 
 
 
-
-
-document.getElementById("modalConteudo").innerHTML=tela;
-
+document.getElementById(
+    "modalConteudo"
+).innerHTML=tela;
 
 
 });
 
 
-
 }
-
-
-
-
-
 
 
 
@@ -1667,37 +1901,32 @@ document.getElementById("modalConteudo").innerHTML=tela;
 function fecharModal(){
 
 
-document.getElementById("modal").style.display="none";
+document.getElementById(
+    "modal"
+).style.display="none";
 
 
 }
-
-
-
 
 
 
 window.onclick=function(event){
 
 
-
-let modal=document.getElementById("modal");
-
+let modal =
+    document.getElementById(
+        "modal"
+    );
 
 
 if(event.target===modal){
 
-
-fecharModal();
-
+    fecharModal();
 
 }
 
 
-
 }
-
-
 
 
 </script>
@@ -1705,5 +1934,5 @@ fecharModal();
 
 </body>
 
-
 </html>
+```

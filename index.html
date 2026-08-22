@@ -4,9 +4,15 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Gestão de Ocorrências - UTE Maués</title>
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Gestão de Ocorrências - UTE Maués
+</title>
 
 <style>
 
@@ -132,7 +138,7 @@ h1{
 
 .bloco:hover{
     transform:scale(1.05);
-    background:#fff3b0;
+    filter:brightness(1.05);
 }
 
 .grande{
@@ -157,7 +163,7 @@ h1{
 
 
 /* =====================================
-   CÓDIGO DO MOTOR
+   CÓDIGO
 ===================================== */
 
 .codigo{
@@ -167,8 +173,7 @@ h1{
 
 
 /* =====================================
-   NÚMERO DA UGD
-   SEMPRE BRANCO
+   NÚMERO
 ===================================== */
 
 .numero{
@@ -182,7 +187,7 @@ h1{
 
 
 /* =====================================
-   TEXTO DO STATUS
+   STATUS
 ===================================== */
 
 .texto-status{
@@ -342,7 +347,7 @@ textarea{
 
 
 /* =====================================
-   BARRA DE CARREGAMENTO
+   LOADING
 ===================================== */
 
 .loading-bar{
@@ -380,7 +385,7 @@ textarea{
 
 
 /* =====================================
-   STATUS DAS UGD
+   SETA
 ===================================== */
 
 .status-seta{
@@ -402,7 +407,7 @@ textarea{
 
 
 /* =====================================
-   OPERANDO
+   STATUS - CORES
 ===================================== */
 
 .status-operando{
@@ -410,40 +415,20 @@ textarea{
     color:white;
 }
 
-
-/* =====================================
-   OPERANDO COM RESTRIÇÃO
-===================================== */
-
 .status-restricao{
     background:#FFD100 !important;
     color:#111;
 }
-
-
-/* =====================================
-   MANUTENÇÃO MECÂNICA
-===================================== */
 
 .status-mecanica{
     background:#f28c00 !important;
     color:white;
 }
 
-
-/* =====================================
-   INDISPONÍVEL
-===================================== */
-
 .status-indisponivel{
     background:#d00000 !important;
     color:white;
 }
-
-
-/* =====================================
-   SUBSTITUIÇÃO
-===================================== */
 
 .status-substituicao{
     background:#111 !important;
@@ -519,7 +504,6 @@ OLIVEIRA ENERGIA - UTE MAUÉS
 
 <div class="topo">
 
-
 <div class="logo">
 
 Oliveira Energia
@@ -536,42 +520,45 @@ UTE MAUÉS
 
 </h1>
 
-
 </div>
 
 
-<div id="superior" class="grid-superior"></div>
+<div
+id="superior"
+class="grid-superior">
+</div>
 
 
 <div class="centro">
 
 <h2>
-
 60 GRUPOS GERADORES
-
 </h2>
 
 <p>360 = 1 GG</p>
-
 <p>550 = 50 GG</p>
-
 <p>625 = 3 GG</p>
-
 <p>KTA = 6 KUMMIS</p>
 
 </div>
 
 
-<div id="inferior" class="inferior"></div>
+<div
+id="inferior"
+class="inferior">
+</div>
 
 
 </div>
 
 
-<div class="modal" id="modal">
+<div
+class="modal"
+id="modal">
 
-<div class="modal-conteudo" id="modalConteudo">
-
+<div
+class="modal-conteudo"
+id="modalConteudo">
 </div>
 
 </div>
@@ -581,7 +568,7 @@ UTE MAUÉS
 
 
 // =====================================
-// API GOOGLE SCRIPT
+// API
 // =====================================
 
 const API =
@@ -630,58 +617,45 @@ const statusUGD = [
 
 
 // =====================================
-// CRIAÇÃO DOS BLOCOS
+// CRIAR BLOCO
 // =====================================
 
 function bloco(codigo,numero,grande=false){
 
 return `
 
-<div class="bloco ${grande ? "grande":""} status-operando"
-
+<div
+class="bloco status-operando ${grande ? "grande":""}"
 id="ugd-${numero}"
+onclick="abrirUGD('${numero}')"
+>
 
-onclick="abrirUGD('${numero}')">
-
-
-<div class="contador"
-
-id="cont-${numero}">
-
-</div>
-
+<div
+class="contador"
+id="cont-${numero}"
+></div>
 
 <div class="codigo">
-
 ${codigo}
-
 </div>
-
 
 <div class="numero">
-
 ${numero}
-
 </div>
 
-
-<div class="texto-status"
-
-id="status-${numero}">
-
+<div
+class="texto-status"
+id="status-${numero}"
+>
 OPERANDO
-
 </div>
 
-
-<div class="status-seta"
-
-onclick="event.stopPropagation(); mudarStatus('${numero}')">
-
+<div
+class="status-seta"
+onclick="event.stopPropagation(); mudarStatus('${numero}')"
+>
 ↻
-
 </div>
-
 
 </div>
 
@@ -748,9 +722,9 @@ let html="<div class='coluna'>";
 coluna.forEach(item=>{
 
 html+=bloco(
-    item[0],
-    item[1],
-    item[2]
+item[0],
+item[1],
+item[2]
 );
 
 });
@@ -828,8 +802,8 @@ let html="<div class='coluna-inferior'>";
 coluna.forEach(item=>{
 
 html+=bloco(
-    item[0],
-    item[1]
+item[0],
+item[1]
 );
 
 });
@@ -847,7 +821,7 @@ document
 // MUDAR STATUS
 // =====================================
 
-function mudarStatus(numero){
+async function mudarStatus(numero){
 
     const caixa =
         document.getElementById(
@@ -865,9 +839,6 @@ function mudarStatus(numero){
             )
         );
 
-
-    // Se por algum motivo não encontrar
-    // começa em OPERANDO
 
     if(statusAtual === -1){
 
@@ -894,42 +865,15 @@ function mudarStatus(numero){
         statusUGD[proximoStatus];
 
 
-    // Remove todos os status
+    // =====================================
+    // DESABILITAR CLIQUE
+    // =====================================
 
-    statusUGD.forEach(status=>{
-
-        caixa.classList.remove(
-            status.classe
-        );
-
-    });
-
-
-    // Aplica novo status
-
-    caixa.classList.add(
-        novoStatus.classe
-    );
-
-
-    // Atualiza texto
-
-    const texto =
-        document.getElementById(
-            "status-" + numero
-        );
-
-
-    if(texto){
-
-        texto.innerText =
-            novoStatus.nome;
-
-    }
+    caixa.style.pointerEvents="none";
 
 
     // =====================================
-    // SALVAR NO GOOGLE SHEETS
+    // DADOS
     // =====================================
 
     const dados = {
@@ -943,58 +887,131 @@ function mudarStatus(numero){
     };
 
 
-    fetch(API,{
+    try{
 
-        method:"POST",
+        const respostaAPI =
+            await fetch(API,{
 
-        body:JSON.stringify(dados)
+                method:"POST",
 
-    })
+                headers:{
+                    "Content-Type":
+                    "text/plain;charset=utf-8"
+                },
 
-    .then(res=>res.json())
+                body:
+                    JSON.stringify(dados)
 
-    .then(retorno=>{
+            });
+
+
+        const retorno =
+            await respostaAPI.json();
+
 
         console.log(
-            "Status salvo no Google Sheets:",
+            "Resposta do servidor:",
             retorno
         );
 
 
-    })
+        if(
+            !retorno ||
+            retorno.sucesso !== true
+        ){
 
-    .catch(erro=>{
+            throw new Error(
+                retorno.mensagem ||
+                "Servidor não confirmou o salvamento"
+            );
+
+        }
+
+
+        // =====================================
+        // APLICAR STATUS SOMENTE APÓS SALVAR
+        // =====================================
+
+        statusUGD.forEach(status=>{
+
+            caixa.classList.remove(
+                status.classe
+            );
+
+        });
+
+
+        caixa.classList.add(
+            novoStatus.classe
+        );
+
+
+        const texto =
+            document.getElementById(
+                "status-" + numero
+            );
+
+
+        if(texto){
+
+            texto.innerText =
+                novoStatus.nome;
+
+        }
+
+
+        console.log(
+            "STATUS SALVO:",
+            dados.ugd,
+            dados.status
+        );
+
+
+    }catch(erro){
 
         console.error(
             "Erro ao salvar status:",
             erro
         );
 
+
         alert(
-            "Não foi possível salvar o status no Google Sheets."
+            "ERRO AO SALVAR STATUS.\n\n" +
+            erro.message
         );
 
-    });
+
+    }finally{
+
+        caixa.style.pointerEvents="auto";
+
+    }
 
 }
 
 
 // =====================================
-// CARREGAR STATUS SALVOS
+// CARREGAR STATUS
 // =====================================
 
-function carregarStatus(){
+async function carregarStatus(){
 
-    fetch(
-        API + "?tipo=status"
-    )
+    try{
 
-    .then(res=>res.json())
+        const respostaAPI =
+            await fetch(
+                API +
+                "?tipo=status&t=" +
+                Date.now()
+            );
 
-    .then(statusSalvos=>{
+
+        const statusSalvos =
+            await respostaAPI.json();
+
 
         console.log(
-            "Status carregados:",
+            "STATUS PERMANENTES:",
             statusSalvos
         );
 
@@ -1003,7 +1020,8 @@ function carregarStatus(){
         .forEach(ugd=>{
 
             const numero =
-                ugd.replace(
+                ugd
+                .replace(
                     "UGD-",
                     ""
                 );
@@ -1035,8 +1053,8 @@ function carregarStatus(){
             const statusEncontrado =
                 statusUGD.find(
                     status =>
-                        status.nome ===
-                        statusNome
+                    status.nome ===
+                    statusNome
                 );
 
 
@@ -1047,8 +1065,6 @@ function carregarStatus(){
             }
 
 
-            // Remove status anteriores
-
             statusUGD.forEach(status=>{
 
                 caixa.classList.remove(
@@ -1058,14 +1074,10 @@ function carregarStatus(){
             });
 
 
-            // Aplica status salvo
-
             caixa.classList.add(
                 statusEncontrado.classe
             );
 
-
-            // Mostra texto salvo
 
             if(texto){
 
@@ -1076,27 +1088,30 @@ function carregarStatus(){
 
         });
 
-    })
 
-    .catch(erro=>{
+    }catch(erro){
 
         console.error(
             "Erro ao carregar status:",
             erro
         );
 
-    });
+    }
 
 }
 
 
 // =====================================
-// CONTADOR DE OCORRÊNCIAS
+// CONTADOR
 // =====================================
 
 function carregarContadores(){
 
-    fetch(API)
+    fetch(
+        API +
+        "?t=" +
+        Date.now()
+    )
 
     .then(res=>res.json())
 
@@ -1166,7 +1181,7 @@ function carregarContadores(){
 
 
 // =====================================
-// CARREGAR DADOS AO ABRIR A PÁGINA
+// CARREGAR DADOS
 // =====================================
 
 carregarContadores();
@@ -1193,36 +1208,28 @@ function abrirUGD(numero){
     ).innerHTML=`
 
 <h2>
-
 UGD-${numero}
-
 </h2>
-
 
 <button
 class="botao registrar"
-onclick="registrarOcorrencia()">
-
+onclick="registrarOcorrencia()"
+>
 📝 Registrar Ocorrência
-
 </button>
-
 
 <button
 class="botao historico"
-onclick="verHistorico()">
-
+onclick="verHistorico()"
+>
 📋 Ver Histórico
-
 </button>
-
 
 <button
 class="botao fechar"
-onclick="fecharModal()">
-
+onclick="fecharModal()"
+>
 Fechar
-
 </button>
 
 `;
@@ -1231,7 +1238,7 @@ Fechar
 
 
 // =====================================
-// FORMULÁRIO DE REGISTRO
+// FORMULÁRIO
 // =====================================
 
 function registrarOcorrencia(){
@@ -1257,75 +1264,59 @@ UGD-${ugdSelecionada}
 
 </h2>
 
-
 <label>
-
 Data
-
 </label>
-
 
 <input
 id="data"
 value="${hoje}"
 >
 
-
 <label>
-
 Colaborador
-
 </label>
-
 
 <input
 id="colaborador"
 placeholder="Nome do colaborador"
 >
 
-
 <label>
-
 Descrição
-
 </label>
-
 
 <textarea
 id="descricao"
 placeholder="Descrição da ocorrência"
 ></textarea>
 
-
 <button
 id="btnSalvar"
 class="botao registrar"
-onclick="salvarOcorrencia()">
-
+onclick="salvarOcorrencia()"
+>
 💾 Salvar
-
 </button>
-
 
 <div
 class="loading-bar"
-id="barraLoading">
+id="barraLoading"
+>
 
 <div
 class="loading-progress"
-id="progressoLoading">
-
+id="progressoLoading"
+>
 </div>
 
 </div>
-
 
 <button
 class="botao fechar"
-onclick="fecharModal()">
-
+onclick="fecharModal()"
+>
 Cancelar
-
 </button>
 
 `;
@@ -1337,21 +1328,21 @@ Cancelar
 // SALVAR OCORRÊNCIA
 // =====================================
 
-function salvarOcorrencia(){
+async function salvarOcorrencia(){
 
-    let botao =
+    const botao =
         document.getElementById(
             "btnSalvar"
         );
 
 
-    let barra =
+    const barra =
         document.getElementById(
             "barraLoading"
         );
 
 
-    let progresso =
+    const progresso =
         document.getElementById(
             "progressoLoading"
         );
@@ -1367,7 +1358,7 @@ function salvarOcorrencia(){
     let valor=0;
 
 
-    let animacao =
+    const animacao =
         setInterval(()=>{
 
             if(valor < 90){
@@ -1382,7 +1373,7 @@ function salvarOcorrencia(){
         },300);
 
 
-    let dados={
+    const dados={
 
         ugd:
             "UGD-"+ugdSelecionada,
@@ -1405,16 +1396,46 @@ function salvarOcorrencia(){
     };
 
 
-    fetch(API,{
+    try{
 
-        method:"POST",
+        const respostaAPI =
+            await fetch(API,{
 
-        body:JSON.stringify(dados)
+                method:"POST",
 
-    })
+                headers:{
+                    "Content-Type":
+                    "text/plain;charset=utf-8"
+                },
+
+                body:
+                    JSON.stringify(dados)
+
+            });
 
 
-    .then(()=>{
+        const retorno =
+            await respostaAPI.json();
+
+
+        console.log(
+            "Resposta ocorrência:",
+            retorno
+        );
+
+
+        if(
+            !retorno ||
+            retorno.sucesso !== true
+        ){
+
+            throw new Error(
+                retorno.mensagem ||
+                "Erro no servidor"
+            );
+
+        }
+
 
         clearInterval(animacao);
 
@@ -1433,12 +1454,10 @@ function salvarOcorrencia(){
 
             location.reload();
 
-        },1000);
-
-    })
+        },800);
 
 
-    .catch(()=>{
+    }catch(erro){
 
         clearInterval(animacao);
 
@@ -1449,11 +1468,17 @@ function salvarOcorrencia(){
         barra.style.display="none";
 
 
-        alert(
-            "Erro ao salvar ocorrência"
+        console.error(
+            erro
         );
 
-    });
+
+        alert(
+            "Erro ao salvar ocorrência:\n\n" +
+            erro.message
+        );
+
+    }
 
 }
 
@@ -1475,9 +1500,7 @@ Histórico UGD-${ugdSelecionada}
 </h2>
 
 <p>
-
 Carregando...
-
 </p>
 
 `;
@@ -1486,21 +1509,19 @@ Carregando...
     fetch(
         API +
         "?ugd=UGD-" +
-        ugdSelecionada
+        ugdSelecionada +
+        "&t=" +
+        Date.now()
     )
 
-
     .then(res=>res.json())
-
 
     .then(lista=>{
 
         let tela=`
 
 <h2>
-
 Histórico UGD-${ugdSelecionada}
-
 </h2>
 
 `;
@@ -1508,6 +1529,30 @@ Histórico UGD-${ugdSelecionada}
 
         lista.reverse()
         .forEach(item=>{
+
+            let dataFormatada = "";
+
+            if(item.data){
+
+                const data =
+                    new Date(item.data);
+
+                if(!isNaN(data.getTime())){
+
+                    dataFormatada =
+                        data.toLocaleDateString(
+                            "pt-BR"
+                        );
+
+                }else{
+
+                    dataFormatada =
+                        item.data;
+
+                }
+
+            }
+
 
             tela+=`
 
@@ -1523,34 +1568,26 @@ margin-top:10px;
 
 ">
 
-
 <b>ID:</b>
 ${item.id}
 
 <br>
 
-
 <b>Data:</b>
-${new Date(item.data)
-    .toLocaleDateString("pt-BR")}
+${dataFormatada}
 
 <br>
 
-
 <b>Colaborador:</b>
-${item.colaborador}
+${item.colaborador || ""}
 
 <br><br>
-
 
 <b>Descrição:</b>
 
 <p>
-
-${item.descricao}
-
+${item.descricao || ""}
 </p>
-
 
 </div>
 
@@ -1563,10 +1600,9 @@ ${item.descricao}
 
 <button
 class="botao fechar"
-onclick="fecharModal()">
-
+onclick="fecharModal()"
+>
 Fechar
-
 </button>
 
 `;
@@ -1585,6 +1621,7 @@ Fechar
             erro
         );
 
+
         document.getElementById(
             "modalConteudo"
         ).innerHTML=`
@@ -1599,10 +1636,9 @@ Não foi possível carregar o histórico.
 
 <button
 class="botao fechar"
-onclick="fecharModal()">
-
+onclick="fecharModal()"
+>
 Fechar
-
 </button>
 
 `;
@@ -1626,25 +1662,26 @@ function fecharModal(){
 
 
 // =====================================
-// FECHAR CLICANDO FORA
+// FECHAR FORA
 // =====================================
 
 window.onclick=function(event){
 
-    let modal =
+    const modal =
         document.getElementById(
             "modal"
         );
 
 
-    if(event.target===modal){
+    if(
+        event.target === modal
+    ){
 
         fecharModal();
 
     }
 
-}
-
+};
 
 </script>
 

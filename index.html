@@ -4,16 +4,9 @@
 <head>
 
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta
-name="viewport"
-content="width=device-width, initial-scale=1.0"
->
-
-<title>
-Gestão de Ocorrências - UTE Maués
-</title>
-
+<title>Gestão de Ocorrências - UTE Maués</title>
 
 <style>
 
@@ -153,7 +146,6 @@ h1{
 
 .contador{
     position:absolute;
-
     top:3px;
     right:8px;
 
@@ -175,15 +167,13 @@ h1{
 
 
 /* =====================================
-   NÚMERO UGD
+   NÚMERO DA UGD
 ===================================== */
 
 .numero{
     font-size:38px;
     font-weight:900;
-
     color:white !important;
-
     line-height:36px;
 }
 
@@ -193,19 +183,12 @@ h1{
 ===================================== */
 
 .texto-status{
-
     font-size:10px;
-
     font-weight:900;
-
     text-align:center;
-
     margin-top:2px;
-
     max-width:95%;
-
     line-height:11px;
-
     color:inherit;
 }
 
@@ -216,9 +199,7 @@ h1{
 
 .centro{
     width:450px;
-
     margin:30px auto;
-
     padding:25px;
 
     text-align:center;
@@ -332,7 +313,6 @@ h1{
 
 input,
 textarea{
-
     width:100%;
 
     padding:10px;
@@ -356,7 +336,6 @@ textarea{
 ===================================== */
 
 .loading-bar{
-
     display:none;
 
     width:100%;
@@ -373,7 +352,6 @@ textarea{
 }
 
 .loading-progress{
-
     width:0%;
 
     height:100%;
@@ -386,9 +364,7 @@ textarea{
 }
 
 .registrar:disabled{
-
     opacity:.7;
-
     cursor:not-allowed;
 }
 
@@ -398,11 +374,9 @@ textarea{
 ===================================== */
 
 .status-seta{
-
     position:absolute;
 
     bottom:3px;
-
     right:6px;
 
     font-size:14px;
@@ -412,65 +386,37 @@ textarea{
     z-index:2;
 
     cursor:pointer;
+
+    color:white;
 }
 
 
 /* =====================================
-   OPERANDO
+   STATUS
 ===================================== */
 
 .status-operando{
-
     background:#00843D !important;
-
     color:white;
 }
 
-
-/* =====================================
-   OPERANDO COM RESTRIÇÃO
-===================================== */
-
 .status-restricao{
-
     background:#FFD100 !important;
-
     color:#111;
 }
 
-
-/* =====================================
-   MANUTENÇÃO MECÂNICA
-===================================== */
-
 .status-mecanica{
-
     background:#f28c00 !important;
-
     color:white;
 }
-
-
-/* =====================================
-   INDISPONÍVEL
-===================================== */
 
 .status-indisponivel{
-
     background:#d00000 !important;
-
     color:white;
 }
 
-
-/* =====================================
-   SUBSTITUIÇÃO
-===================================== */
-
 .status-substituicao{
-
     background:#111 !important;
-
     color:white;
 }
 
@@ -491,19 +437,14 @@ textarea{
 
     .modal{
         padding:15px;
-
         align-items:flex-start;
-
         overflow-y:auto;
     }
 
     .modal-conteudo{
         width:100%;
-
         max-width:450px;
-
         margin:20px auto;
-
         padding:20px;
     }
 
@@ -528,7 +469,6 @@ textarea{
 
 </head>
 
-
 <body>
 
 
@@ -549,9 +489,7 @@ OLIVEIRA ENERGIA - UTE MAUÉS
 
 Oliveira Energia
 
-<small>
-Desde 1972
-</small>
+<small>Desde 1972</small>
 
 </div>
 
@@ -559,7 +497,6 @@ Desde 1972
 <h1>
 
 GRUPO GERADORES<br>
-
 UTE MAUÉS
 
 </h1>
@@ -568,10 +505,7 @@ UTE MAUÉS
 </div>
 
 
-<div
-id="superior"
-class="grid-superior">
-</div>
+<div id="superior" class="grid-superior"></div>
 
 
 <div class="centro">
@@ -580,43 +514,24 @@ class="grid-superior">
 60 GRUPOS GERADORES
 </h2>
 
-<p>
-360 = 1 GG
-</p>
-
-<p>
-550 = 50 GG
-</p>
-
-<p>
-625 = 3 GG
-</p>
-
-<p>
-KTA = 6 KUMMIS
-</p>
+<p>360 = 1 GG</p>
+<p>550 = 50 GG</p>
+<p>625 = 3 GG</p>
+<p>KTA = 6 KUMMIS</p>
 
 </div>
 
 
-<div
-id="inferior"
-class="inferior">
-</div>
+<div id="inferior" class="inferior"></div>
 
 
 </div>
 
 
-<div
-class="modal"
-id="modal"
->
+<div class="modal" id="modal">
 
-<div
-class="modal-conteudo"
-id="modalConteudo"
->
+<div class="modal-conteudo" id="modalConteudo">
+
 </div>
 
 </div>
@@ -626,7 +541,7 @@ id="modalConteudo"
 
 
 // =====================================
-// API GOOGLE SCRIPT
+// API GOOGLE APPS SCRIPT
 // =====================================
 
 const API =
@@ -634,7 +549,7 @@ const API =
 
 
 // =====================================
-// VARIÁVEL
+// VARIÁVEIS
 // =====================================
 
 let ugdSelecionada = "";
@@ -678,56 +593,42 @@ const statusUGD = [
 // CRIAR BLOCO
 // =====================================
 
-function bloco(
-    codigo,
-    numero,
-    grande=false
-){
+function bloco(codigo,numero,grande=false){
 
 return `
 
 <div
-class="bloco ${grande ? "grande":""} status-operando"
+class="bloco status-operando ${grande ? "grande":""}"
 id="ugd-${numero}"
-onclick="abrirUGD('${numero}')"
->
+onclick="abrirUGD('${numero}')">
 
 
 <div
 class="contador"
-id="cont-${numero}"
->
+id="cont-${numero}">
 </div>
 
 
 <div class="codigo">
-
 ${codigo}
-
 </div>
 
 
 <div class="numero">
-
 ${numero}
-
 </div>
 
 
 <div
 class="texto-status"
-id="status-${numero}"
->
-
+id="status-${numero}">
 OPERANDO
-
 </div>
 
 
 <div
 class="status-seta"
-onclick="event.stopPropagation(); mudarStatus('${numero}')"
->
+onclick="event.stopPropagation(); mudarStatus('${numero}')">
 
 ↻
 
@@ -794,27 +695,23 @@ const superior=[
 
 superior.forEach(coluna=>{
 
-    let html =
-        "<div class='coluna'>";
+let html="<div class='coluna'>";
 
+coluna.forEach(item=>{
 
-    coluna.forEach(item=>{
+html+=bloco(
+item[0],
+item[1],
+item[2]
+);
 
-        html += bloco(
-            item[0],
-            item[1],
-            item[2]
-        );
+});
 
-    });
+html+="</div>";
 
-
-    html += "</div>";
-
-
-    document
-    .getElementById("superior")
-    .innerHTML += html;
+document
+.getElementById("superior")
+.innerHTML+=html;
 
 });
 
@@ -878,26 +775,22 @@ const inferior=[
 
 inferior.forEach(coluna=>{
 
-    let html =
-        "<div class='coluna-inferior'>";
+let html="<div class='coluna-inferior'>";
 
+coluna.forEach(item=>{
 
-    coluna.forEach(item=>{
+html+=bloco(
+item[0],
+item[1]
+);
 
-        html += bloco(
-            item[0],
-            item[1]
-        );
+});
 
-    });
+html+="</div>";
 
-
-    html += "</div>";
-
-
-    document
-    .getElementById("inferior")
-    .innerHTML += html;
+document
+.getElementById("inferior")
+.innerHTML+=html;
 
 });
 
@@ -913,37 +806,23 @@ function mudarStatus(numero){
             "ugd-" + numero
         );
 
-
     if(!caixa){
-
         return;
-
     }
 
 
-    // =====================================
-    // DESCOBRIR STATUS ATUAL
-    // =====================================
-
     let statusAtual =
-        statusUGD.findIndex(
-            status =>
-                caixa.classList.contains(
-                    status.classe
-                )
+        statusUGD.findIndex(status =>
+            caixa.classList.contains(
+                status.classe
+            )
         );
 
 
     if(statusAtual === -1){
-
         statusAtual = 0;
-
     }
 
-
-    // =====================================
-    // PRÓXIMO STATUS
-    // =====================================
 
     let proximoStatus =
         statusAtual + 1;
@@ -960,13 +839,11 @@ function mudarStatus(numero){
 
 
     const novoStatus =
-        statusUGD[
-            proximoStatus
-        ];
+        statusUGD[proximoStatus];
 
 
     // =====================================
-    // ATUALIZAR VISUAL
+    // ATUALIZA VISUAL
     // =====================================
 
     statusUGD.forEach(status=>{
@@ -998,119 +875,123 @@ function mudarStatus(numero){
 
 
     // =====================================
-    // DADOS
+    // DADOS DO STATUS
     // =====================================
 
-    const ugd =
-        "UGD-" + numero;
+    const dados = {
 
+        tipo: "status",
 
-    // =====================================
-    // URL EXCLUSIVA DE STATUS
-    // =====================================
+        ugd: "UGD-" + numero,
 
-    const url =
-        API +
-        "?acao=salvarStatus" +
-        "&ugd=" +
-        encodeURIComponent(ugd) +
-        "&status=" +
-        encodeURIComponent(
-            novoStatus.nome
-        );
+        status: novoStatus.nome
+
+    };
 
 
     console.log(
-        "================================="
-    );
-
-    console.log(
-        "SALVANDO STATUS"
-    );
-
-    console.log(
-        "UGD:",
-        ugd
-    );
-
-    console.log(
-        "STATUS:",
-        novoStatus.nome
-    );
-
-    console.log(
-        "URL:",
-        url
+        "ENVIANDO STATUS:",
+        dados
     );
 
 
     // =====================================
-    // ENVIAR PARA GOOGLE APPS SCRIPT
+    // ENVIA PARA APPS SCRIPT
     // =====================================
 
-    fetch(
-        url,
-        {
-            method:"GET",
-            cache:"no-store"
-        }
-    )
+    fetch(API, {
 
-    .then(res => {
+        method: "POST",
 
-        return res.json();
+        headers: {
+            "Content-Type":
+            "text/plain;charset=utf-8"
+        },
+
+        body: JSON.stringify(dados)
 
     })
 
-    .then(retorno => {
+
+    .then(response => {
+
+        if(!response.ok){
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+
+        }
+
+        return response.text();
+
+    })
+
+
+    .then(textoResposta => {
 
         console.log(
-            "RETORNO GOOGLE:",
-            retorno
+            "RESPOSTA DO GOOGLE:",
+            textoResposta
         );
+
+
+        let retorno;
+
+
+        try{
+
+            retorno =
+                JSON.parse(
+                    textoResposta
+                );
+
+        }catch(e){
+
+            throw new Error(
+                "Resposta inválida do Google Apps Script: " +
+                textoResposta
+            );
+
+        }
 
 
         if(
-            !retorno ||
-            retorno.sucesso !== true
+            retorno &&
+            retorno.sucesso === true
         ){
 
-            console.error(
-                "STATUS NÃO FOI SALVO:",
+            console.log(
+                "STATUS SALVO:",
                 retorno
             );
 
+        }else{
 
-            alert(
-                "ERRO AO SALVAR STATUS:\n\n" +
-                (
-                    retorno.mensagem ||
-                    "Erro desconhecido"
-                )
+            throw new Error(
+                retorno.mensagem ||
+                "Google Apps Script não confirmou o salvamento."
             );
-
-
-            return;
 
         }
 
-
-        console.log(
-            "✅ STATUS SALVO PERMANENTEMENTE"
-        );
-
     })
+
 
     .catch(erro => {
 
         console.error(
-            "ERRO DE CONEXÃO:",
+            "ERRO AO SALVAR STATUS:",
             erro
         );
 
 
         alert(
-            "Não foi possível salvar o status."
+            "ERRO AO SALVAR STATUS!\n\n" +
+            erro.message +
+            "\n\n" +
+            "O status foi alterado apenas na tela."
         );
 
     });
@@ -1125,18 +1006,21 @@ function mudarStatus(numero){
 function carregarStatus(){
 
     fetch(
-        API +
-        "?tipo=status&t=" +
-        Date.now(),
-        {
-            method:"GET",
-            cache:"no-store"
-        }
+        API + "?tipo=status"
     )
 
-    .then(res => {
+    .then(response => {
 
-        return res.json();
+        if(!response.ok){
+
+            throw new Error(
+                "Erro HTTP " +
+                response.status
+            );
+
+        }
+
+        return response.json();
 
     })
 
@@ -1148,27 +1032,14 @@ function carregarStatus(){
         );
 
 
-        if(
-            !statusSalvos ||
-            typeof statusSalvos !== "object"
-        ){
-
-            return;
-
-        }
-
-
-        Object.keys(
-            statusSalvos
-        )
-        .forEach(ugd=>{
+        Object.keys(statusSalvos)
+        .forEach(ugd => {
 
 
             const numero =
-                ugd.replace(
-                    "UGD-",
-                    ""
-                );
+                ugd
+                .replace("UGD-","")
+                .trim();
 
 
             const statusNome =
@@ -1188,35 +1059,22 @@ function carregarStatus(){
 
 
             if(!caixa){
-
                 return;
-
             }
 
 
             const statusEncontrado =
                 statusUGD.find(
                     status =>
-                        status.nome ===
-                        statusNome
+                    status.nome ===
+                    statusNome
                 );
 
 
             if(!statusEncontrado){
-
-                console.warn(
-                    "Status desconhecido:",
-                    statusNome
-                );
-
                 return;
-
             }
 
-
-            // =====================================
-            // LIMPAR STATUS
-            // =====================================
 
             statusUGD.forEach(status=>{
 
@@ -1227,18 +1085,10 @@ function carregarStatus(){
             });
 
 
-            // =====================================
-            // APLICAR STATUS
-            // =====================================
-
             caixa.classList.add(
                 statusEncontrado.classe
             );
 
-
-            // =====================================
-            // TEXTO
-            // =====================================
 
             if(texto){
 
@@ -1251,10 +1101,10 @@ function carregarStatus(){
 
     })
 
-    .catch(erro=>{
+    .catch(erro => {
 
         console.error(
-            "Erro ao carregar status:",
+            "ERRO AO CARREGAR STATUS:",
             erro
         );
 
@@ -1269,61 +1119,31 @@ function carregarStatus(){
 
 function carregarContadores(){
 
-    fetch(
-        API +
-        "?t=" +
-        Date.now(),
-        {
-            method:"GET",
-            cache:"no-store"
-        }
-    )
+    fetch(API)
 
-    .then(res=>{
+    .then(response => response.json())
 
-        return res.json();
+    .then(lista => {
 
-    })
-
-    .then(lista=>{
-
-        if(
-            !Array.isArray(lista)
-        ){
-
-            return;
-
-        }
+        let contagem = {};
 
 
-        let contagem={};
-
-
-        lista.forEach(item=>{
+        lista.forEach(item => {
 
             if(!item.ugd){
-
                 return;
-
             }
 
 
             let numero =
-                String(
-                    item.ugd
-                )
-                .replace(
+                item.ugd.replace(
                     "UGD-",
                     ""
                 );
 
 
-            if(
-                !contagem[numero]
-            ){
-
-                contagem[numero]=0;
-
+            if(!contagem[numero]){
+                contagem[numero] = 0;
             }
 
 
@@ -1332,10 +1152,8 @@ function carregarContadores(){
         });
 
 
-        Object.keys(
-            contagem
-        )
-        .forEach(ugd=>{
+        Object.keys(contagem)
+        .forEach(ugd => {
 
             let campo =
                 document.getElementById(
@@ -1354,7 +1172,7 @@ function carregarContadores(){
 
     })
 
-    .catch(erro=>{
+    .catch(erro => {
 
         console.log(
             "Erro contador:",
@@ -1364,15 +1182,6 @@ function carregarContadores(){
     });
 
 }
-
-
-// =====================================
-// CARREGAR DADOS
-// =====================================
-
-carregarContadores();
-
-carregarStatus();
 
 
 // =====================================
@@ -1396,16 +1205,13 @@ function abrirUGD(numero){
     ).innerHTML = `
 
 <h2>
-
 UGD-${numero}
-
 </h2>
 
 
 <button
 class="botao registrar"
-onclick="registrarOcorrencia()"
->
+onclick="registrarOcorrencia()">
 
 📝 Registrar Ocorrência
 
@@ -1414,8 +1220,7 @@ onclick="registrarOcorrencia()"
 
 <button
 class="botao historico"
-onclick="verHistorico()"
->
+onclick="verHistorico()">
 
 📋 Ver Histórico
 
@@ -1424,8 +1229,7 @@ onclick="verHistorico()"
 
 <button
 class="botao fechar"
-onclick="fecharModal()"
->
+onclick="fecharModal()">
 
 Fechar
 
@@ -1437,7 +1241,7 @@ Fechar
 
 
 // =====================================
-// FORMULÁRIO DE OCORRÊNCIA
+// FORMULÁRIO
 // =====================================
 
 function registrarOcorrencia(){
@@ -1465,9 +1269,7 @@ UGD-${ugdSelecionada}
 
 
 <label>
-
 Data
-
 </label>
 
 
@@ -1478,9 +1280,7 @@ value="${hoje}"
 
 
 <label>
-
 Colaborador
-
 </label>
 
 
@@ -1491,9 +1291,7 @@ placeholder="Nome do colaborador"
 
 
 <label>
-
 Descrição
-
 </label>
 
 
@@ -1506,8 +1304,7 @@ placeholder="Descrição da ocorrência"
 <button
 id="btnSalvar"
 class="botao registrar"
-onclick="salvarOcorrencia()"
->
+onclick="salvarOcorrencia()">
 
 💾 Salvar
 
@@ -1516,13 +1313,12 @@ onclick="salvarOcorrencia()"
 
 <div
 class="loading-bar"
-id="barraLoading"
->
+id="barraLoading">
 
 <div
 class="loading-progress"
-id="progressoLoading"
->
+id="progressoLoading">
+
 </div>
 
 </div>
@@ -1530,8 +1326,7 @@ id="progressoLoading"
 
 <button
 class="botao fechar"
-onclick="fecharModal()"
->
+onclick="fecharModal()">
 
 Cancelar
 
@@ -1578,11 +1373,11 @@ function salvarOcorrencia(){
         "block";
 
 
-    let valor=0;
+    let valor = 0;
 
 
     let animacao =
-        setInterval(()=>{
+        setInterval(() => {
 
             if(valor < 90){
 
@@ -1596,13 +1391,12 @@ function salvarOcorrencia(){
         },300);
 
 
-    // =====================================
-    // DADOS DA OCORRÊNCIA
-    // =====================================
+    const dados = {
 
-    let dados={
+        // IMPORTANTE:
+        // OCORRÊNCIA NÃO USA tipo status
 
-        tipo:"ocorrencia",
+        tipo: "ocorrencia",
 
         ugd:
             "UGD-" +
@@ -1626,46 +1420,68 @@ function salvarOcorrencia(){
     };
 
 
-    // =====================================
-    // POST OCORRÊNCIA
-    // =====================================
+    console.log(
+        "ENVIANDO OCORRÊNCIA:",
+        dados
+    );
 
-    fetch(
-        API,
-        {
 
-            method:"POST",
+    fetch(API, {
 
-            headers:{
-                "Content-Type":
-                    "text/plain;charset=utf-8"
-            },
+        method:"POST",
 
-            body:
-                JSON.stringify(
-                    dados
-                )
+        headers:{
+            "Content-Type":
+            "text/plain;charset=utf-8"
+        },
 
-        }
-    )
-
-    .then(res=>{
-
-        return res.json();
+        body:
+            JSON.stringify(dados)
 
     })
 
-    .then(retorno=>{
 
-        clearInterval(
-            animacao
-        );
+    .then(response => {
 
+        if(!response.ok){
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+
+        }
+
+        return response.text();
+
+    })
+
+
+    .then(textoResposta => {
 
         console.log(
-            "RETORNO OCORRÊNCIA:",
-            retorno
+            "RESPOSTA OCORRÊNCIA:",
+            textoResposta
         );
+
+
+        let retorno;
+
+
+        try{
+
+            retorno =
+                JSON.parse(
+                    textoResposta
+                );
+
+        }catch(e){
+
+            throw new Error(
+                "Resposta inválida do servidor."
+            );
+
+        }
 
 
         if(
@@ -1675,10 +1491,15 @@ function salvarOcorrencia(){
 
             throw new Error(
                 retorno.mensagem ||
-                "Erro ao salvar ocorrência"
+                "Não foi possível salvar a ocorrência."
             );
 
         }
+
+
+        clearInterval(
+            animacao
+        );
 
 
         progresso.style.width =
@@ -1693,12 +1514,11 @@ function salvarOcorrencia(){
             "#006400";
 
 
-        setTimeout(()=>{
+        setTimeout(() => {
 
             alert(
                 "Ocorrência registrada com sucesso!"
             );
-
 
             location.reload();
 
@@ -1706,16 +1526,11 @@ function salvarOcorrencia(){
 
     })
 
-    .catch(erro=>{
+
+    .catch(erro => {
 
         clearInterval(
             animacao
-        );
-
-
-        console.error(
-            "Erro ao salvar ocorrência:",
-            erro
         );
 
 
@@ -1729,6 +1544,12 @@ function salvarOcorrencia(){
 
         barra.style.display =
             "none";
+
+
+        console.error(
+            "ERRO AO SALVAR OCORRÊNCIA:",
+            erro
+        );
 
 
         alert(
@@ -1752,15 +1573,11 @@ function verHistorico(){
     ).innerHTML = `
 
 <h2>
-
 Histórico UGD-${ugdSelecionada}
-
 </h2>
 
 <p>
-
 Carregando...
-
 </p>
 
 `;
@@ -1769,112 +1586,63 @@ Carregando...
     fetch(
         API +
         "?ugd=UGD-" +
-        ugdSelecionada +
-        "&t=" +
-        Date.now(),
-        {
-            method:"GET",
-            cache:"no-store"
-        }
+        ugdSelecionada
     )
 
-    .then(res=>{
 
-        return res.json();
+    .then(response =>
+        response.json()
+    )
 
-    })
 
-    .then(lista=>{
-
-        if(
-            !Array.isArray(lista)
-        ){
-
-            throw new Error(
-                "Resposta inválida do servidor"
-            );
-
-        }
-
+    .then(lista => {
 
         let tela = `
 
 <h2>
-
 Histórico UGD-${ugdSelecionada}
-
 </h2>
 
 `;
 
 
-        lista
-        .slice()
-        .reverse()
-        .forEach(item=>{
-
-            let dataFormatada =
-                "";
-
-
-            if(item.data){
-
-                let data =
-                    new Date(
-                        item.data
-                    );
-
-
-                if(
-                    !isNaN(
-                        data.getTime()
-                    )
-                ){
-
-                    dataFormatada =
-                        data.toLocaleDateString(
-                            "pt-BR"
-                        );
-
-                }else{
-
-                    dataFormatada =
-                        item.data;
-
-                }
-
-            }
-
+        lista.reverse()
+        .forEach(item => {
 
             tela += `
 
-<div
-style="
+<div style="
+
 border:2px solid #ccc;
+
 border-radius:8px;
+
 padding:12px;
+
 margin-top:10px;
-"
->
+
+">
 
 
 <b>ID:</b>
-
-${item.id || ""}
+${item.id}
 
 <br>
 
 
 <b>Data:</b>
-
-${dataFormatada}
+${item.data ?
+new Date(item.data)
+.toLocaleDateString("pt-BR")
+:
+""
+}
 
 <br>
 
 
 <b>Colaborador:</b>
-
-${item.colaborador || ""}
+${item.colaborador}
 
 <br><br>
 
@@ -1882,9 +1650,7 @@ ${item.colaborador || ""}
 <b>Descrição:</b>
 
 <p>
-
-${item.descricao || ""}
-
+${item.descricao}
 </p>
 
 
@@ -1899,8 +1665,7 @@ ${item.descricao || ""}
 
 <button
 class="botao fechar"
-onclick="fecharModal()"
->
+onclick="fecharModal()">
 
 Fechar
 
@@ -1916,7 +1681,8 @@ Fechar
 
     })
 
-    .catch(erro=>{
+
+    .catch(erro => {
 
         console.error(
             "Erro histórico:",
@@ -1932,7 +1698,6 @@ Fechar
 Erro
 </h2>
 
-
 <p>
 Não foi possível carregar o histórico.
 </p>
@@ -1940,8 +1705,7 @@ Não foi possível carregar o histórico.
 
 <button
 class="botao fechar"
-onclick="fecharModal()"
->
+onclick="fecharModal()">
 
 Fechar
 
@@ -1982,7 +1746,8 @@ function(event){
 
 
     if(
-        event.target === modal
+        event.target ===
+        modal
     ){
 
         fecharModal();
@@ -1992,8 +1757,15 @@ function(event){
 };
 
 
-</script>
+// =====================================
+// CARREGAR DADOS
+// =====================================
 
+carregarContadores();
+
+carregarStatus();
+
+</script>
 
 </body>
 

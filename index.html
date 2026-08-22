@@ -83,7 +83,10 @@ h1{
     color:#111;
 }
 
-/* MAPA */
+
+/* =====================================
+   MAPA
+===================================== */
 
 .grid-superior{
     display:grid;
@@ -123,8 +126,8 @@ h1{
     flex-direction:column;
 
     cursor:pointer;
-    transition:.2s;
 
+    transition:.2s;
 }
 
 .bloco:hover{
@@ -136,6 +139,11 @@ h1{
     height:180px;
 }
 
+
+/* =====================================
+   CONTADOR
+===================================== */
+
 .contador{
     position:absolute;
     top:3px;
@@ -143,25 +151,39 @@ h1{
 
     font-size:18px;
     font-weight:900;
+
     color:#d00000;
 }
+
+
+/* =====================================
+   CÓDIGO DO MOTOR
+===================================== */
 
 .codigo{
     font-size:12px;
     font-weight:bold;
 }
 
+
+/* =====================================
+   NÚMERO DA UGD
+   SEMPRE BRANCO
+===================================== */
+
 .numero{
     font-size:38px;
     font-weight:900;
 
-    /* NÚMERO SEMPRE BRANCO */
     color:white !important;
 
     line-height:36px;
 }
 
-/* TEXTO DO STATUS */
+
+/* =====================================
+   TEXTO DO STATUS
+===================================== */
 
 .texto-status{
 
@@ -178,11 +200,12 @@ h1{
     line-height:11px;
 
     color:inherit;
-
 }
 
 
-/* CENTRO */
+/* =====================================
+   CENTRO
+===================================== */
 
 .centro{
     width:450px;
@@ -208,7 +231,9 @@ h1{
 }
 
 
-/* MODAL */
+/* =====================================
+   MODAL
+===================================== */
 
 .modal{
     display:none;
@@ -253,6 +278,11 @@ h1{
     margin-bottom:20px;
 }
 
+
+/* =====================================
+   BOTÕES
+===================================== */
+
 .botao{
     width:100%;
 
@@ -286,6 +316,11 @@ h1{
     color:white;
 }
 
+
+/* =====================================
+   CAMPOS
+===================================== */
+
 input,
 textarea{
     width:100%;
@@ -306,7 +341,9 @@ textarea{
 }
 
 
-/* BARRA DE CARREGAMENTO */
+/* =====================================
+   BARRA DE CARREGAMENTO
+===================================== */
 
 .loading-bar{
     display:none;
@@ -361,66 +398,62 @@ textarea{
     z-index:2;
 
     cursor:pointer;
-
 }
 
 
-/* OPERANDO */
+/* =====================================
+   OPERANDO
+===================================== */
 
 .status-operando{
-
     background:#00843D !important;
-
     color:white;
-
 }
 
 
-/* OPERANDO COM RESTRIÇÃO */
+/* =====================================
+   OPERANDO COM RESTRIÇÃO
+===================================== */
 
 .status-restricao{
-
     background:#FFD100 !important;
-
     color:#111;
-
 }
 
 
-/* MANUTENÇÃO MECÂNICA */
+/* =====================================
+   MANUTENÇÃO MECÂNICA
+===================================== */
 
 .status-mecanica{
-
     background:#f28c00 !important;
-
     color:white;
-
 }
 
 
-/* INDISPONÍVEL */
+/* =====================================
+   INDISPONÍVEL
+===================================== */
 
 .status-indisponivel{
-
     background:#d00000 !important;
-
     color:white;
-
 }
 
 
-/* SUBSTITUIÇÃO */
+/* =====================================
+   SUBSTITUIÇÃO
+===================================== */
 
 .status-substituicao{
-
     background:#111 !important;
-
     color:white;
-
 }
 
 
-/* CELULAR */
+/* =====================================
+   CELULAR
+===================================== */
 
 @media(max-width:768px){
 
@@ -552,17 +585,19 @@ UTE MAUÉS
 // =====================================
 
 const API =
-
 "https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec";
-
 
 
 // =====================================
 // VARIÁVEIS
 // =====================================
 
-let ugdSelecionada="";
+let ugdSelecionada = "";
 
+
+// =====================================
+// STATUS
+// =====================================
 
 const statusUGD = [
 
@@ -592,7 +627,6 @@ const statusUGD = [
     }
 
 ];
-
 
 
 // =====================================
@@ -654,7 +688,6 @@ onclick="event.stopPropagation(); mudarStatus('${numero}')">
 `;
 
 }
-
 
 
 // =====================================
@@ -729,7 +762,6 @@ document
 .innerHTML+=html;
 
 });
-
 
 
 // =====================================
@@ -811,7 +843,6 @@ document
 });
 
 
-
 // =====================================
 // MUDAR STATUS
 // =====================================
@@ -835,6 +866,16 @@ function mudarStatus(numero){
         );
 
 
+    // Se por algum motivo não encontrar
+    // começa em OPERANDO
+
+    if(statusAtual === -1){
+
+        statusAtual = 0;
+
+    }
+
+
     let proximoStatus =
         statusAtual + 1;
 
@@ -849,6 +890,12 @@ function mudarStatus(numero){
     }
 
 
+    const novoStatus =
+        statusUGD[proximoStatus];
+
+
+    // Remove todos os status
+
     statusUGD.forEach(status=>{
 
         caixa.classList.remove(
@@ -858,14 +905,14 @@ function mudarStatus(numero){
     });
 
 
-    const novoStatus =
-        statusUGD[proximoStatus];
-
+    // Aplica novo status
 
     caixa.classList.add(
         novoStatus.classe
     );
 
+
+    // Atualiza texto
 
     const texto =
         document.getElementById(
@@ -882,7 +929,7 @@ function mudarStatus(numero){
 
 
     // =====================================
-    // SALVAR STATUS NO GOOGLE SHEETS
+    // SALVAR NO GOOGLE SHEETS
     // =====================================
 
     const dados = {
@@ -909,17 +956,22 @@ function mudarStatus(numero){
     .then(retorno=>{
 
         console.log(
-            "Status salvo:",
+            "Status salvo no Google Sheets:",
             retorno
         );
+
 
     })
 
     .catch(erro=>{
 
-        console.log(
+        console.error(
             "Erro ao salvar status:",
             erro
+        );
+
+        alert(
+            "Não foi possível salvar o status no Google Sheets."
         );
 
     });
@@ -927,9 +979,8 @@ function mudarStatus(numero){
 }
 
 
-
 // =====================================
-// CARREGAR STATUS DO GOOGLE SHEETS
+// CARREGAR STATUS SALVOS
 // =====================================
 
 function carregarStatus(){
@@ -942,10 +993,14 @@ function carregarStatus(){
 
     .then(statusSalvos=>{
 
+        console.log(
+            "Status carregados:",
+            statusSalvos
+        );
+
 
         Object.keys(statusSalvos)
         .forEach(ugd=>{
-
 
             const numero =
                 ugd.replace(
@@ -970,10 +1025,7 @@ function carregarStatus(){
                 );
 
 
-            if(
-                !caixa ||
-                !texto
-            ){
+            if(!caixa){
 
                 return;
 
@@ -995,7 +1047,7 @@ function carregarStatus(){
             }
 
 
-            // Remove todos
+            // Remove status anteriores
 
             statusUGD.forEach(status=>{
 
@@ -1006,26 +1058,29 @@ function carregarStatus(){
             });
 
 
-            // Coloca o correto
+            // Aplica status salvo
 
             caixa.classList.add(
                 statusEncontrado.classe
             );
 
 
-            // Mostra o texto
+            // Mostra texto salvo
 
-            texto.innerText =
-                statusEncontrado.nome;
+            if(texto){
+
+                texto.innerText =
+                    statusEncontrado.nome;
+
+            }
 
         });
-
 
     })
 
     .catch(erro=>{
 
-        console.log(
+        console.error(
             "Erro ao carregar status:",
             erro
         );
@@ -1033,7 +1088,6 @@ function carregarStatus(){
     });
 
 }
-
 
 
 // =====================================
@@ -1052,6 +1106,13 @@ function carregarContadores(){
 
 
         lista.forEach(item=>{
+
+            if(!item.ugd){
+
+                return;
+
+            }
+
 
             let numero =
                 item.ugd.replace(
@@ -1104,15 +1165,13 @@ function carregarContadores(){
 }
 
 
-
 // =====================================
-// CARREGAR DADOS AO ABRIR
+// CARREGAR DADOS AO ABRIR A PÁGINA
 // =====================================
 
 carregarContadores();
 
 carregarStatus();
-
 
 
 // =====================================
@@ -1122,6 +1181,7 @@ carregarStatus();
 function abrirUGD(numero){
 
     ugdSelecionada=numero;
+
 
     document.getElementById(
         "modal"
@@ -1168,7 +1228,6 @@ Fechar
 `;
 
 }
-
 
 
 // =====================================
@@ -1272,7 +1331,6 @@ Cancelar
 `;
 
 }
-
 
 
 // =====================================
@@ -1400,7 +1458,6 @@ function salvarOcorrencia(){
 }
 
 
-
 // =====================================
 // HISTÓRICO
 // =====================================
@@ -1519,10 +1576,40 @@ Fechar
             "modalConteudo"
         ).innerHTML=tela;
 
+    })
+
+    .catch(erro=>{
+
+        console.log(
+            "Erro histórico:",
+            erro
+        );
+
+        document.getElementById(
+            "modalConteudo"
+        ).innerHTML=`
+
+<h2>
+Erro
+</h2>
+
+<p>
+Não foi possível carregar o histórico.
+</p>
+
+<button
+class="botao fechar"
+onclick="fecharModal()">
+
+Fechar
+
+</button>
+
+`;
+
     });
 
 }
-
 
 
 // =====================================
@@ -1536,7 +1623,6 @@ function fecharModal(){
     ).style.display="none";
 
 }
-
 
 
 // =====================================

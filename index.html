@@ -301,6 +301,11 @@ h1{
     color:white;
 }
 
+.os-ativas{
+    background:#0057b8;
+    color:white;
+}
+
 .fechar{
     background:#d00000;
     color:white;
@@ -418,6 +423,58 @@ textarea{
 .status-substituicao{
     background:#111 !important;
     color:white;
+}
+
+
+/* =====================================
+   INFORMAÇÕES DA GESTÃO DIÁRIA
+===================================== */
+
+.info-diaria{
+    margin-top:15px;
+    padding:12px;
+
+    background:#f3f3f3;
+
+    border-radius:8px;
+
+    border:2px solid #ccc;
+
+    text-align:center;
+
+    font-weight:bold;
+}
+
+.info-diaria span{
+    display:block;
+    margin:5px;
+}
+
+
+/* =====================================
+   OS
+===================================== */
+
+.os-card{
+    border:2px solid #ccc;
+    border-radius:8px;
+
+    padding:12px;
+
+    margin-top:10px;
+
+    background:#f8f8f8;
+}
+
+.os-card strong{
+    color:#0057b8;
+}
+
+.sem-os{
+    text-align:center;
+    padding:20px;
+    font-weight:bold;
+    color:#666;
 }
 
 
@@ -541,11 +598,19 @@ UTE MAUÉS
 
 
 // =====================================
-// API GOOGLE APPS SCRIPT
+// API DE OCORRÊNCIAS
 // =====================================
 
 const API =
 "https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec";
+
+
+// =====================================
+// API DA GESTÃO DIÁRIA
+// =====================================
+
+const API_DIARIA =
+"https://script.google.com/macros/s/AKfycbxoxLnAScsxPTTiXl8cvImcscydWU_NiQ7whDatH-wyEkywOvvVplSfJ9JERYE4HqqN/exec";
 
 
 // =====================================
@@ -796,55 +861,110 @@ document
 
 
 // =====================================
-// MUDAR STATUS
+// DATA DE HOJE
 // =====================================
 
-function mudarStatus(numero){
+function dataHoje(){
+
+    const agora = new Date();
+
+    const dia =
+        String(agora.getDate())
+        .padStart(2,"0");
+
+    const mes =
+        String(agora.getMonth()+1)
+        .padStart(2,"0");
+
+    const ano =
+        agora.getFullYear();
+
+    return dia + "/" + mes + "/" + ano;
+
+}
+
+
+// =====================================
+// BUSCAR DADOS DA GESTÃO DIÁRIA
+// =====================================
+
+async function buscarDadosDiarios(numero){
+
+    try{
+
+        const resposta =
+            await fetch(
+                API_DIARIA +
+                "?tipo=ugd" +
+                "&ugd=UGD-" +
+                numero +
+                "&data=" +
+                encodeURIComponent(
+                    dataHoje()
+                )
+            );
+
+        if(!resposta.ok){
+
+            throw new Error(
+                "HTTP " +
+                resposta.status
+            );
+
+        }
+
+        const dados =
+            await resposta.json();
+
+        return dados;
+
+    }catch(erro){
+
+        console.error(
+            "Erro ao consultar Gestão Diária UGD-" +
+            numero,
+            erro
+        );
+
+        return null;
+
+    }
+
+}
+
+
+// =====================================
+// APLICAR STATUS
+// =====================================
+
+function aplicarStatus(numero,statusNome){
 
     const caixa =
         document.getElementById(
             "ugd-" + numero
         );
 
+    const texto =
+        document.getElementById(
+            "status-" + numero
+        );
+
     if(!caixa){
         return;
     }
 
-
-    let statusAtual =
-        statusUGD.findIndex(status =>
-            caixa.classList.contains(
-                status.classe
-            )
+    const statusEncontrado =
+        statusUGD.find(
+            status =>
+            status.nome.toUpperCase() ===
+            String(statusNome)
+            .trim()
+            .toUpperCase()
         );
 
-
-    if(statusAtual === -1){
-        statusAtual = 0;
+    if(!statusEncontrado){
+        return;
     }
-
-
-    let proximoStatus =
-        statusAtual + 1;
-
-
-    if(
-        proximoStatus >=
-        statusUGD.length
-    ){
-
-        proximoStatus = 0;
-
-    }
-
-
-    const novoStatus =
-        statusUGD[proximoStatus];
-
-
-    // =====================================
-    // ATUALIZA VISUAL
-    // =====================================
 
     statusUGD.forEach(status=>{
 
@@ -854,261 +974,83 @@ function mudarStatus(numero){
 
     });
 
-
     caixa.classList.add(
-        novoStatus.classe
+        statusEncontrado.classe
     );
-
-
-    const texto =
-        document.getElementById(
-            "status-" + numero
-        );
-
 
     if(texto){
 
         texto.innerText =
-            novoStatus.nome;
+            statusEncontrado.nome;
 
     }
-
-
-    // =====================================
-    // DADOS DO STATUS
-    // =====================================
-
-    const dados = {
-
-        tipo: "status",
-
-        ugd: "UGD-" + numero,
-
-        status: novoStatus.nome
-
-    };
-
-
-    console.log(
-        "ENVIANDO STATUS:",
-        dados
-    );
-
-
-    // =====================================
-    // ENVIA PARA APPS SCRIPT
-    // =====================================
-
-    fetch(API, {
-
-        method: "POST",
-
-        headers: {
-            "Content-Type":
-            "text/plain;charset=utf-8"
-        },
-
-        body: JSON.stringify(dados)
-
-    })
-
-
-    .then(response => {
-
-        if(!response.ok){
-
-            throw new Error(
-                "HTTP " +
-                response.status
-            );
-
-        }
-
-        return response.text();
-
-    })
-
-
-    .then(textoResposta => {
-
-        console.log(
-            "RESPOSTA DO GOOGLE:",
-            textoResposta
-        );
-
-
-        let retorno;
-
-
-        try{
-
-            retorno =
-                JSON.parse(
-                    textoResposta
-                );
-
-        }catch(e){
-
-            throw new Error(
-                "Resposta inválida do Google Apps Script: " +
-                textoResposta
-            );
-
-        }
-
-
-        if(
-            retorno &&
-            retorno.sucesso === true
-        ){
-
-            console.log(
-                "STATUS SALVO:",
-                retorno
-            );
-
-        }else{
-
-            throw new Error(
-                retorno.mensagem ||
-                "Google Apps Script não confirmou o salvamento."
-            );
-
-        }
-
-    })
-
-
-    .catch(erro => {
-
-        console.error(
-            "ERRO AO SALVAR STATUS:",
-            erro
-        );
-
-
-        alert(
-            "ERRO AO SALVAR STATUS!\n\n" +
-            erro.message +
-            "\n\n" +
-            "O status foi alterado apenas na tela."
-        );
-
-    });
 
 }
 
 
 // =====================================
-// CARREGAR STATUS SALVOS
+// CARREGAR STATUS DA GESTÃO DIÁRIA
 // =====================================
 
-function carregarStatus(){
+async function carregarStatus(){
 
-    fetch(
-        API + "?tipo=status"
-    )
+    const promessas = [];
 
-    .then(response => {
+    for(let i=1;i<=60;i++){
 
-        if(!response.ok){
+        const numero =
+            String(i).padStart(2,"0");
 
-            throw new Error(
-                "Erro HTTP " +
-                response.status
-            );
+        promessas.push(
+            buscarDadosDiarios(numero)
+            .then(dados=>{
 
-        }
+                if(!dados){
+                    return;
+                }
 
-        return response.json();
+                if(
+                    dados.diario &&
+                    dados.diario.status
+                ){
 
-    })
+                    aplicarStatus(
+                        numero,
+                        dados.diario.status
+                    );
 
-    .then(statusSalvos => {
+                }
 
-        console.log(
-            "STATUS SALVOS:",
-            statusSalvos
+            })
         );
 
+    }
 
-        Object.keys(statusSalvos)
-        .forEach(ugd => {
+    await Promise.all(promessas);
 
+    console.log(
+        "STATUS DA GESTÃO DIÁRIA CARREGADOS."
+    );
 
-            const numero =
-                ugd
-                .replace("UGD-","")
-                .trim();
-
-
-            const statusNome =
-                statusSalvos[ugd];
+}
 
 
-            const caixa =
-                document.getElementById(
-                    "ugd-" + numero
-                );
+// =====================================
+// MUDAR STATUS
+// =====================================
+//
+// O STATUS AGORA É CONTROLADO PELA
+// GESTÃO DIÁRIA.
+//
+// A SEGUNDA PLATAFORMA SOMENTE CONSULTA.
+// =====================================
 
+function mudarStatus(numero){
 
-            const texto =
-                document.getElementById(
-                    "status-" + numero
-                );
-
-
-            if(!caixa){
-                return;
-            }
-
-
-            const statusEncontrado =
-                statusUGD.find(
-                    status =>
-                    status.nome ===
-                    statusNome
-                );
-
-
-            if(!statusEncontrado){
-                return;
-            }
-
-
-            statusUGD.forEach(status=>{
-
-                caixa.classList.remove(
-                    status.classe
-                );
-
-            });
-
-
-            caixa.classList.add(
-                statusEncontrado.classe
-            );
-
-
-            if(texto){
-
-                texto.innerText =
-                    statusEncontrado.nome;
-
-            }
-
-        });
-
-    })
-
-    .catch(erro => {
-
-        console.error(
-            "ERRO AO CARREGAR STATUS:",
-            erro
-        );
-
-    });
+    alert(
+        "O status desta UGD é atualizado pela Gestão Diária.\n\n" +
+        "Altere o status na plataforma de Gestão Diária e depois atualize esta página."
+    );
 
 }
 
@@ -1127,13 +1069,11 @@ function carregarContadores(){
 
         let contagem = {};
 
-
         lista.forEach(item => {
 
             if(!item.ugd){
                 return;
             }
-
 
             let numero =
                 item.ugd.replace(
@@ -1141,11 +1081,9 @@ function carregarContadores(){
                     ""
                 );
 
-
             if(!contagem[numero]){
                 contagem[numero] = 0;
             }
-
 
             contagem[numero]++;
 
@@ -1159,7 +1097,6 @@ function carregarContadores(){
                 document.getElementById(
                     "cont-" + ugd
                 );
-
 
             if(campo){
 
@@ -1188,7 +1125,7 @@ function carregarContadores(){
 // ABRIR UGD
 // =====================================
 
-function abrirUGD(numero){
+async function abrirUGD(numero){
 
     ugdSelecionada =
         numero;
@@ -1208,6 +1145,68 @@ function abrirUGD(numero){
 UGD-${numero}
 </h2>
 
+<p style="text-align:center;">
+Carregando informações...
+</p>
+
+`;
+
+
+    const dados =
+        await buscarDadosDiarios(
+            numero
+        );
+
+
+    let status =
+        "OPERANDO";
+
+    let horimetro =
+        "";
+
+
+    if(dados && dados.diario){
+
+        status =
+            dados.diario.status ||
+            "OPERANDO";
+
+        horimetro =
+            dados.diario.horimetro ||
+            "";
+
+    }
+
+
+    aplicarStatus(
+        numero,
+        status
+    );
+
+
+    document.getElementById(
+        "modalConteudo"
+    ).innerHTML = `
+
+<h2>
+UGD-${numero}
+</h2>
+
+
+<div class="info-diaria">
+
+<span>
+📊 STATUS:
+${status}
+</span>
+
+<span>
+⏱️ HORÍMETRO:
+${horimetro || "Não informado"}
+</span>
+
+</div>
+
 
 <button
 class="botao registrar"
@@ -1223,6 +1222,15 @@ class="botao historico"
 onclick="verHistorico()">
 
 📋 Ver Histórico
+
+</button>
+
+
+<button
+class="botao os-ativas"
+onclick="verOSAtivas()">
+
+🔧 Ordens de Serviço Ativas
 
 </button>
 
@@ -1393,9 +1401,6 @@ function salvarOcorrencia(){
 
     const dados = {
 
-        // IMPORTANTE:
-        // OCORRÊNCIA NÃO USA tipo status
-
         tipo: "ocorrencia",
 
         ugd:
@@ -1418,12 +1423,6 @@ function salvarOcorrencia(){
             ).value
 
     };
-
-
-    console.log(
-        "ENVIANDO OCORRÊNCIA:",
-        dados
-    );
 
 
     fetch(API, {
@@ -1459,14 +1458,7 @@ function salvarOcorrencia(){
 
     .then(textoResposta => {
 
-        console.log(
-            "RESPOSTA OCORRÊNCIA:",
-            textoResposta
-        );
-
-
         let retorno;
-
 
         try{
 
@@ -1606,6 +1598,21 @@ Histórico UGD-${ugdSelecionada}
 `;
 
 
+        if(!lista || lista.length === 0){
+
+            tela += `
+
+<div class="sem-os">
+
+Nenhuma ocorrência registrada.
+
+</div>
+
+`;
+
+        }
+
+
         lista.reverse()
         .forEach(item => {
 
@@ -1642,7 +1649,7 @@ new Date(item.data)
 
 
 <b>Colaborador:</b>
-${item.colaborador}
+${item.colaborador || ""}
 
 <br><br>
 
@@ -1650,7 +1657,7 @@ ${item.colaborador}
 <b>Descrição:</b>
 
 <p>
-${item.descricao}
+${item.descricao || ""}
 </p>
 
 
@@ -1714,6 +1721,113 @@ Fechar
 `;
 
     });
+
+}
+
+
+// =====================================
+// ORDENS DE SERVIÇO ATIVAS
+// =====================================
+
+async function verOSAtivas(){
+
+    document.getElementById(
+        "modalConteudo"
+    ).innerHTML = `
+
+<h2>
+🔧 OS ATIVAS
+<br>
+UGD-${ugdSelecionada}
+</h2>
+
+<p style="text-align:center;">
+Consultando Gestão Diária...
+</p>
+
+`;
+
+
+    const dados =
+        await buscarDadosDiarios(
+            ugdSelecionada
+        );
+
+
+    let tela = `
+
+<h2>
+🔧 OS ATIVAS
+<br>
+UGD-${ugdSelecionada}
+</h2>
+
+`;
+
+
+    if(
+        !dados ||
+        !dados.os ||
+        dados.os.length === 0
+    ){
+
+        tela += `
+
+<div class="sem-os">
+
+Nenhuma Ordem de Serviço ativa
+para esta UGD.
+
+</div>
+
+`;
+
+    }else{
+
+        dados.os.forEach(os => {
+
+            tela += `
+
+<div class="os-card">
+
+<strong>
+OS ${os.os}
+</strong>
+
+<br><br>
+
+<b>Descrição:</b>
+
+<p>
+${os.descricao || ""}
+</p>
+
+</div>
+
+`;
+
+        });
+
+    }
+
+
+    tela += `
+
+<button
+class="botao fechar"
+onclick="fecharModal()">
+
+Fechar
+
+</button>
+
+`;
+
+
+    document.getElementById(
+        "modalConteudo"
+    ).innerHTML =
+        tela;
 
 }
 

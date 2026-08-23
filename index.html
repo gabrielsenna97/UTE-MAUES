@@ -15,6 +15,7 @@
     --verde:#00843D;
     --amarelo:#FFD100;
     --vermelho:#d00000;
+    --laranja:#f28c00;
 }
 
 *{
@@ -210,12 +211,24 @@ h1{
     background:#f28c00;
 }
 
+.card-eletrica{
+    background:#f28c00;
+}
+
+.card-preventiva{
+    background:#f28c00;
+}
+
 .card-indisponivel{
     background:#d00000;
 }
 
 .card-substituicao{
     background:#111;
+}
+
+.card-disponivel{
+    background:#00843D;
 }
 
 .card-total{
@@ -587,6 +600,16 @@ textarea{
     color:white;
 }
 
+.status-eletrica{
+    background:#f28c00 !important;
+    color:white;
+}
+
+.status-preventiva{
+    background:#f28c00 !important;
+    color:white;
+}
+
 .status-indisponivel{
     background:#d00000 !important;
     color:white;
@@ -594,6 +617,11 @@ textarea{
 
 .status-substituicao{
     background:#111 !important;
+    color:white;
+}
+
+.status-disponivel{
+    background:#00843D !important;
     color:white;
 }
 
@@ -759,6 +787,8 @@ Atualizando informações...
 <div class="cards-disponibilidade">
 
 
+<!-- OPERANDO -->
+
 <div
 class="card-disponibilidade card-operando"
 onclick="mostrarListaStatus('OPERANDO')">
@@ -779,6 +809,8 @@ id="qtd-operando">
 
 </div>
 
+
+<!-- OPERANDO COM RESTRIÇÃO -->
 
 <div
 class="card-disponibilidade card-restricao"
@@ -801,6 +833,8 @@ id="qtd-restricao">
 </div>
 
 
+<!-- MANUTENÇÃO MECÂNICA -->
+
 <div
 class="card-disponibilidade card-mecanica"
 onclick="mostrarListaStatus('MANUTENÇÃO MECÂNICA')">
@@ -821,6 +855,54 @@ id="qtd-mecanica">
 
 </div>
 
+
+<!-- MANUTENÇÃO ELÉTRICA -->
+
+<div
+class="card-disponibilidade card-eletrica"
+onclick="mostrarListaStatus('MANUTENÇÃO ELÉTRICA')">
+
+<div
+class="quantidade"
+id="qtd-eletrica">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟠 MANUTENÇÃO ELÉTRICA
+
+</div>
+
+</div>
+
+
+<!-- PREVENTIVA -->
+
+<div
+class="card-disponibilidade card-preventiva"
+onclick="mostrarListaStatus('PREVENTIVA')">
+
+<div
+class="quantidade"
+id="qtd-preventiva">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟠 PREVENTIVA
+
+</div>
+
+</div>
+
+
+<!-- INDISPONÍVEL -->
 
 <div
 class="card-disponibilidade card-indisponivel"
@@ -843,6 +925,8 @@ id="qtd-indisponivel">
 </div>
 
 
+<!-- SUBSTITUIÇÃO -->
+
 <div
 class="card-disponibilidade card-substituicao"
 onclick="mostrarListaStatus('SUBSTITUIÇÃO')">
@@ -864,6 +948,31 @@ id="qtd-substituicao">
 </div>
 
 
+<!-- DISPONÍVEL -->
+
+<div
+class="card-disponibilidade card-disponivel"
+onclick="mostrarListaStatus('DISPONÍVEL')">
+
+<div
+class="quantidade"
+id="qtd-disponivel">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟢 DISPONÍVEL
+
+</div>
+
+</div>
+
+
+<!-- TOTAL -->
+
 <div
 class="card-disponibilidade card-total">
 
@@ -882,6 +991,7 @@ TOTAL DE UGD
 </div>
 
 </div>
+
 
 </div>
 
@@ -977,6 +1087,16 @@ const statusUGD = [
     },
 
     {
+        nome:"MANUTENÇÃO ELÉTRICA",
+        classe:"status-eletrica"
+    },
+
+    {
+        nome:"PREVENTIVA",
+        classe:"status-preventiva"
+    },
+
+    {
         nome:"INDISPONÍVEL",
         classe:"status-indisponivel"
     },
@@ -984,6 +1104,11 @@ const statusUGD = [
     {
         nome:"SUBSTITUIÇÃO",
         classe:"status-substituicao"
+    },
+
+    {
+        nome:"DISPONÍVEL",
+        classe:"status-disponivel"
     }
 
 ];
@@ -1333,9 +1458,15 @@ function atualizarPainel(){
 
         "MANUTENÇÃO MECÂNICA":0,
 
+        "MANUTENÇÃO ELÉTRICA":0,
+
+        "PREVENTIVA":0,
+
         "INDISPONÍVEL":0,
 
-        "SUBSTITUIÇÃO":0
+        "SUBSTITUIÇÃO":0,
+
+        "DISPONÍVEL":0
 
     };
 
@@ -1376,6 +1507,18 @@ function atualizarPainel(){
 
 
     document.getElementById(
+        "qtd-eletrica"
+    ).innerText =
+        contagem["MANUTENÇÃO ELÉTRICA"];
+
+
+    document.getElementById(
+        "qtd-preventiva"
+    ).innerText =
+        contagem["PREVENTIVA"];
+
+
+    document.getElementById(
         "qtd-indisponivel"
     ).innerText =
         contagem["INDISPONÍVEL"];
@@ -1385,6 +1528,12 @@ function atualizarPainel(){
         "qtd-substituicao"
     ).innerText =
         contagem["SUBSTITUIÇÃO"];
+
+
+    document.getElementById(
+        "qtd-disponivel"
+    ).innerText =
+        contagem["DISPONÍVEL"];
 
 
     let total =
@@ -1479,12 +1628,24 @@ function mostrarListaStatus(statusSelecionado){
         icone = "🟠";
     }
 
+    if(statusSelecionado === "MANUTENÇÃO ELÉTRICA"){
+        icone = "🟠";
+    }
+
+    if(statusSelecionado === "PREVENTIVA"){
+        icone = "🟠";
+    }
+
     if(statusSelecionado === "INDISPONÍVEL"){
         icone = "🔴";
     }
 
     if(statusSelecionado === "SUBSTITUIÇÃO"){
         icone = "⚫";
+    }
+
+    if(statusSelecionado === "DISPONÍVEL"){
+        icone = "🟢";
     }
 
 

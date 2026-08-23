@@ -85,6 +85,200 @@ h1{
 
 
 /* =====================================
+   PAINEL GERAL DE DISPONIBILIDADE
+===================================== */
+
+.painel-disponibilidade{
+
+    margin:0 auto 25px auto;
+
+    padding:18px;
+
+    border:3px solid #111;
+
+    border-radius:12px;
+
+    background:#f7f7f7;
+
+    box-shadow:0 4px 12px #0002;
+
+}
+
+.titulo-painel{
+
+    text-align:center;
+
+    font-size:22px;
+
+    font-weight:900;
+
+    margin-bottom:15px;
+
+    color:#111;
+
+}
+
+.data-painel{
+
+    text-align:center;
+
+    font-size:13px;
+
+    font-weight:bold;
+
+    color:#555;
+
+    margin-bottom:15px;
+
+}
+
+.cards-disponibilidade{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(6,1fr);
+
+    gap:10px;
+
+}
+
+.card-disponibilidade{
+
+    min-height:95px;
+
+    border-radius:10px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    color:white;
+
+    font-weight:bold;
+
+    border:3px solid #111;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+.card-disponibilidade:hover{
+
+    transform:scale(1.04);
+
+}
+
+.card-disponibilidade .quantidade{
+
+    font-size:32px;
+
+    font-weight:900;
+
+    line-height:35px;
+
+}
+
+.card-disponibilidade .descricao{
+
+    font-size:11px;
+
+    line-height:13px;
+
+    margin-top:5px;
+
+}
+
+.card-operando{
+    background:#00843D;
+}
+
+.card-restricao{
+    background:#FFD100;
+    color:#111;
+}
+
+.card-mecanica{
+    background:#f28c00;
+}
+
+.card-indisponivel{
+    background:#d00000;
+}
+
+.card-substituicao{
+    background:#111;
+}
+
+.card-total{
+    background:#555;
+}
+
+
+/* =====================================
+   LISTA DO PAINEL
+===================================== */
+
+.lista-status{
+
+    display:none;
+
+    margin-top:15px;
+
+    padding:15px;
+
+    border:2px solid #ccc;
+
+    border-radius:10px;
+
+    background:white;
+
+}
+
+.lista-status h3{
+
+    text-align:center;
+
+    margin-bottom:10px;
+
+}
+
+.lista-ugd{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    justify-content:center;
+
+}
+
+.ugd-lista{
+
+    padding:8px 12px;
+
+    border-radius:7px;
+
+    background:#eee;
+
+    border:2px solid #333;
+
+    font-weight:bold;
+
+}
+
+
+/* =====================================
    MAPA
 ===================================== */
 
@@ -375,28 +569,6 @@ textarea{
 
 
 /* =====================================
-   SETA STATUS
-===================================== */
-
-.status-seta{
-    position:absolute;
-
-    bottom:3px;
-    right:6px;
-
-    font-size:14px;
-
-    font-weight:bold;
-
-    z-index:2;
-
-    cursor:pointer;
-
-    color:white;
-}
-
-
-/* =====================================
    STATUS
 ===================================== */
 
@@ -562,6 +734,167 @@ UTE MAUÉS
 </div>
 
 
+<!-- =====================================
+     PAINEL GERAL
+===================================== -->
+
+<div class="painel-disponibilidade">
+
+<div class="titulo-painel">
+
+🔴 PAINEL GERAL DE DISPONIBILIDADE
+
+</div>
+
+
+<div
+class="data-painel"
+id="dataPainel">
+
+Atualizando informações...
+
+</div>
+
+
+<div class="cards-disponibilidade">
+
+
+<div
+class="card-disponibilidade card-operando"
+onclick="mostrarListaStatus('OPERANDO')">
+
+<div
+class="quantidade"
+id="qtd-operando">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟢 OPERANDO
+
+</div>
+
+</div>
+
+
+<div
+class="card-disponibilidade card-restricao"
+onclick="mostrarListaStatus('OPERANDO COM RESTRIÇÃO')">
+
+<div
+class="quantidade"
+id="qtd-restricao">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟡 OPERANDO COM RESTRIÇÃO
+
+</div>
+
+</div>
+
+
+<div
+class="card-disponibilidade card-mecanica"
+onclick="mostrarListaStatus('MANUTENÇÃO MECÂNICA')">
+
+<div
+class="quantidade"
+id="qtd-mecanica">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🟠 MANUTENÇÃO MECÂNICA
+
+</div>
+
+</div>
+
+
+<div
+class="card-disponibilidade card-indisponivel"
+onclick="mostrarListaStatus('INDISPONÍVEL')">
+
+<div
+class="quantidade"
+id="qtd-indisponivel">
+
+0
+
+</div>
+
+<div class="descricao">
+
+🔴 INDISPONÍVEL
+
+</div>
+
+</div>
+
+
+<div
+class="card-disponibilidade card-substituicao"
+onclick="mostrarListaStatus('SUBSTITUIÇÃO')">
+
+<div
+class="quantidade"
+id="qtd-substituicao">
+
+0
+
+</div>
+
+<div class="descricao">
+
+⚫ SUBSTITUIÇÃO
+
+</div>
+
+</div>
+
+
+<div
+class="card-disponibilidade card-total">
+
+<div
+class="quantidade"
+id="qtd-total">
+
+60
+
+</div>
+
+<div class="descricao">
+
+TOTAL DE UGD
+
+</div>
+
+</div>
+
+</div>
+
+
+<div
+class="lista-status"
+id="listaStatus">
+
+</div>
+
+</div>
+
+
 <div id="superior" class="grid-superior"></div>
 
 
@@ -618,6 +951,8 @@ const API_DIARIA =
 // =====================================
 
 let ugdSelecionada = "";
+
+let statusAtuais = {};
 
 
 // =====================================
@@ -689,9 +1024,6 @@ class="texto-status"
 id="status-${numero}">
 OPERANDO
 </div>
-
-
-
 
 
 </div>
@@ -979,6 +1311,249 @@ function aplicarStatus(numero,statusNome){
 
     }
 
+    statusAtuais[
+        String(numero).padStart(2,"0")
+    ] =
+        statusEncontrado.nome;
+
+}
+
+
+// =====================================
+// ATUALIZAR PAINEL GERAL
+// =====================================
+
+function atualizarPainel(){
+
+    let contagem = {
+
+        "OPERANDO":0,
+
+        "OPERANDO COM RESTRIÇÃO":0,
+
+        "MANUTENÇÃO MECÂNICA":0,
+
+        "INDISPONÍVEL":0,
+
+        "SUBSTITUIÇÃO":0
+
+    };
+
+
+    Object.keys(statusAtuais)
+    .forEach(ugd=>{
+
+        let status =
+            statusAtuais[ugd];
+
+        if(
+            contagem.hasOwnProperty(status)
+        ){
+
+            contagem[status]++;
+
+        }
+
+    });
+
+
+    document.getElementById(
+        "qtd-operando"
+    ).innerText =
+        contagem["OPERANDO"];
+
+
+    document.getElementById(
+        "qtd-restricao"
+    ).innerText =
+        contagem["OPERANDO COM RESTRIÇÃO"];
+
+
+    document.getElementById(
+        "qtd-mecanica"
+    ).innerText =
+        contagem["MANUTENÇÃO MECÂNICA"];
+
+
+    document.getElementById(
+        "qtd-indisponivel"
+    ).innerText =
+        contagem["INDISPONÍVEL"];
+
+
+    document.getElementById(
+        "qtd-substituicao"
+    ).innerText =
+        contagem["SUBSTITUIÇÃO"];
+
+
+    let total =
+        Object.keys(statusAtuais).length;
+
+
+    document.getElementById(
+        "qtd-total"
+    ).innerText =
+        total;
+
+
+    document.getElementById(
+        "dataPainel"
+    ).innerText =
+        "Atualizado em " +
+        dataHoje() +
+        " às " +
+        new Date()
+        .toLocaleTimeString("pt-BR");
+
+}
+
+
+// =====================================
+// MOSTRAR LISTA DE UGD POR STATUS
+// =====================================
+
+function mostrarListaStatus(statusSelecionado){
+
+    const lista =
+        document.getElementById(
+            "listaStatus"
+        );
+
+
+    let ugds = [];
+
+
+    Object.keys(statusAtuais)
+    .forEach(ugd=>{
+
+        if(
+            statusAtuais[ugd] ===
+            statusSelecionado
+        ){
+
+            ugds.push(ugd);
+
+        }
+
+    });
+
+
+    if(
+        lista.style.display === "block" &&
+        lista.dataset.status ===
+        statusSelecionado
+    ){
+
+        lista.style.display =
+            "none";
+
+        lista.dataset.status =
+            "";
+
+        return;
+
+    }
+
+
+    lista.dataset.status =
+        statusSelecionado;
+
+
+    lista.style.display =
+        "block";
+
+
+    let icone = "⚙️";
+
+
+    if(statusSelecionado === "OPERANDO"){
+        icone = "🟢";
+    }
+
+    if(statusSelecionado === "OPERANDO COM RESTRIÇÃO"){
+        icone = "🟡";
+    }
+
+    if(statusSelecionado === "MANUTENÇÃO MECÂNICA"){
+        icone = "🟠";
+    }
+
+    if(statusSelecionado === "INDISPONÍVEL"){
+        icone = "🔴";
+    }
+
+    if(statusSelecionado === "SUBSTITUIÇÃO"){
+        icone = "⚫";
+    }
+
+
+    let html = `
+
+<h3>
+
+${icone} ${statusSelecionado}
+
+</h3>
+
+`;
+
+
+    if(ugds.length === 0){
+
+        html += `
+
+<div class="sem-os">
+
+Nenhuma UGD nesta condição.
+
+</div>
+
+`;
+
+    }else{
+
+        html += `
+
+<div class="lista-ugd">
+
+`;
+
+        ugds
+        .sort((a,b)=>{
+
+            return parseInt(a) -
+                   parseInt(b);
+
+        })
+        .forEach(ugd=>{
+
+            html += `
+
+<div
+class="ugd-lista"
+onclick="abrirUGD('${ugd}')">
+
+UGD-${ugd}
+
+</div>
+
+`;
+
+        });
+
+        html += `
+
+</div>
+
+`;
+
+    }
+
+
+    lista.innerHTML =
+        html;
+
 }
 
 
@@ -988,20 +1563,31 @@ function aplicarStatus(numero,statusNome){
 
 async function carregarStatus(){
 
+    statusAtuais = {};
+
+
     const promessas = [];
+
 
     for(let i=1;i<=60;i++){
 
         const numero =
-            String(i).padStart(2,"0");
+            String(i)
+            .padStart(2,"0");
+
 
         promessas.push(
+
             buscarDadosDiarios(numero)
+
             .then(dados=>{
 
                 if(!dados){
+
                     return;
+
                 }
+
 
                 if(
                     dados.diario &&
@@ -1013,17 +1599,32 @@ async function carregarStatus(){
                         dados.diario.status
                     );
 
+                }else{
+
+                    aplicarStatus(
+                        numero,
+                        "OPERANDO"
+                    );
+
                 }
 
             })
+
         );
 
     }
 
-    await Promise.all(promessas);
+
+    await Promise.all(
+        promessas
+    );
+
+
+    atualizarPainel();
+
 
     console.log(
-        "STATUS DA GESTÃO DIÁRIA CARREGADOS."
+        "STATUS E PAINEL GERAL CARREGADOS."
     );
 
 }
@@ -1033,17 +1634,18 @@ async function carregarStatus(){
 // MUDAR STATUS
 // =====================================
 //
-// O STATUS AGORA É CONTROLADO PELA
+// O STATUS É CONTROLADO PELA
 // GESTÃO DIÁRIA.
-//
-// A SEGUNDA PLATAFORMA SOMENTE CONSULTA.
 // =====================================
 
 function mudarStatus(numero){
 
     alert(
+
         "O status desta UGD é atualizado pela Gestão Diária.\n\n" +
+
         "Altere o status na plataforma de Gestão Diária e depois atualize esta página."
+
     );
 
 }
@@ -1057,17 +1659,23 @@ function carregarContadores(){
 
     fetch(API)
 
-    .then(response => response.json())
+    .then(response =>
+        response.json()
+    )
 
     .then(lista => {
 
         let contagem = {};
 
+
         lista.forEach(item => {
 
             if(!item.ugd){
+
                 return;
+
             }
+
 
             let numero =
                 item.ugd.replace(
@@ -1075,9 +1683,14 @@ function carregarContadores(){
                     ""
                 );
 
+
             if(!contagem[numero]){
-                contagem[numero] = 0;
+
+                contagem[numero] =
+                    0;
+
             }
+
 
             contagem[numero]++;
 
@@ -1091,6 +1704,7 @@ function carregarContadores(){
                 document.getElementById(
                     "cont-" + ugd
                 );
+
 
             if(campo){
 
@@ -1155,15 +1769,20 @@ Carregando informações...
     let status =
         "OPERANDO";
 
+
     let horimetro =
         "";
 
 
-    if(dados && dados.diario){
+    if(
+        dados &&
+        dados.diario
+    ){
 
         status =
             dados.diario.status ||
             "OPERANDO";
+
 
         horimetro =
             dados.diario.horimetro ||
@@ -1176,6 +1795,9 @@ Carregando informações...
         numero,
         status
     );
+
+
+    atualizarPainel();
 
 
     document.getElementById(
@@ -1424,8 +2046,10 @@ function salvarOcorrencia(){
         method:"POST",
 
         headers:{
+
             "Content-Type":
             "text/plain;charset=utf-8"
+
         },
 
         body:
@@ -1453,6 +2077,7 @@ function salvarOcorrencia(){
     .then(textoResposta => {
 
         let retorno;
+
 
         try{
 
@@ -1592,7 +2217,10 @@ Histórico UGD-${ugdSelecionada}
 `;
 
 
-        if(!lista || lista.length === 0){
+        if(
+            !lista ||
+            lista.length === 0
+        ){
 
             tela += `
 
@@ -1626,13 +2254,15 @@ margin-top:10px;
 
 
 <b>ID:</b>
-${item.id}
+${item.id || ""}
 
 <br>
 
 
 <b>Data:</b>
-${item.data ?
+
+${
+item.data ?
 new Date(item.data)
 .toLocaleDateString("pt-BR")
 :
@@ -1643,6 +2273,7 @@ new Date(item.data)
 
 
 <b>Colaborador:</b>
+
 ${item.colaborador || ""}
 
 <br><br>
@@ -1651,7 +2282,9 @@ ${item.colaborador || ""}
 <b>Descrição:</b>
 
 <p>
+
 ${item.descricao || ""}
+
 </p>
 
 
@@ -1872,6 +2505,23 @@ function(event){
 carregarContadores();
 
 carregarStatus();
+
+
+// =====================================
+// ATUALIZAÇÃO AUTOMÁTICA
+// =====================================
+//
+// Atualiza o painel e as cores
+// a cada 60 segundos.
+// =====================================
+
+setInterval(
+
+    carregarStatus,
+
+    60000
+
+);
 
 </script>
 

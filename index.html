@@ -659,7 +659,106 @@ let statusAtuais = {};
 
 let dadosDiariosCache = {};
 
+/*
+   CACHE PERSISTENTE NO NAVEGADOR.
+   Faz a UGD abrir imediatamente mesmo após recarregar a página,
+   usando os últimos dados conhecidos enquanto a API atualiza em segundo plano.
+*/
+const CACHE_STORAGE_KEY = "UTE_MAUES_DADOS_DIARIOS_V2";
+const CACHE_STORAGE_TIME_KEY = "UTE_MAUES_DADOS_DIARIOS_HORA_V2";
+const CACHE_MAX_AGE = 10 * 60 * 1000;
+
 let carregandoGestao = false;
+let atualizacaoGestaoEmAndamento = {};
+
+function carregarCacheLocal(){
+    try{
+        const salvo = localStorage.getItem(CACHE_STORAGE_KEY);
+        if(!salvo) return;
+
+        const dados = JSON.parse(salvo);
+        if(dados && typeof dados === "object"){
+            dadosDiariosCache = dados;
+        }
+    }catch(erro){
+        console.warn("Não foi possível carregar o cache local:", erro);
+    }
+}
+
+function salvarCacheLocal(){
+    try{
+        localStorage.setItem(
+            CACHE_STORAGE_KEY,
+            JSON.stringify(dadosDiariosCache)
+        );
+        localStorage.setItem(
+            CACHE_STORAGE_TIME_KEY,
+            String(Date.now())
+        );
+    }catch(erro){
+        console.warn("Não foi possível salvar o cache local:", erro);
+    }
+}
+
+function atualizarUGDNoModal(numero, dados){
+    if(ugdSelecionada !== numero) return;
+    if(document.getElementById("modal").style.display !== "flex") return;
+
+    const status =
+        dados && dados.diario && dados.diario.status
+        ? dados.diario.status
+        : "OPERANDO";
+
+    const horimetro =
+        dados && dados.diario && dados.diario.horimetro
+        ? dados.diario.horimetro
+        : "";
+
+    aplicarStatus(numero, status);
+    atualizarPainel();
+
+    document.getElementById("modalConteudo").innerHTML = `
+<h2>UGD-${numero}</h2>
+
+<div class="info-diaria">
+<span>📊 STATUS: ${status}</span>
+<span>⏱️ HORÍMETRO: ${horimetro || "Não informado"}</span>
+</div>
+
+<button class="botao registrar" onclick="registrarOcorrencia()">
+📝 Registrar Ocorrência
+</button>
+
+<button class="botao historico" onclick="verHistorico()">
+📋 Ver Histórico
+</button>
+
+<button class="botao os-ativas" onclick="verOSAtivas()">
+🔧 Ordens de Serviço Ativas
+</button>
+
+<button class="botao fechar" onclick="fecharModal()">
+Fechar
+</button>
+`;
+}
+
+function atualizarStatusComCache(){
+    for(let i=1;i<=60;i++){
+        const numero = String(i).padStart(2,"0");
+        const dados = dadosDiariosCache[numero];
+        if(dados === undefined || dados === null) continue;
+
+        const status =
+            dados && dados.diario && dados.diario.status
+            ? dados.diario.status
+            : "OPERANDO";
+
+        aplicarStatus(numero, status);
+    }
+    atualizarPainel();
+}
+
 
 
 /* =========================================================
@@ -931,26 +1030,26 @@ function dataHoje(){
    BUSCAR DADOS DIÁRIOS
 ========================================================= */
 
-async function buscarDadosDiarios(numero){
+async function buscarDadosDiarios(numero, forcarAtualizacao=false){
 
     /*
-       PRIMEIRO:
-       verifica se já temos os dados na memória.
+       Se já temos dados, devolve imediatamente.
+       A atualização da API pode acontecer em segundo plano.
     */
-
-    if(
-        dadosDiariosCache[numero] !== undefined
-    ){
-
+    if(!forcarAtualizacao && dadosDiariosCache[numero] !== undefined){
         return dadosDiariosCache[numero];
-
     }
 
+    /*
+       Evita duas consultas simultâneas para a mesma UGD.
+    */
+    if(atualizacaoGestaoEmAndamento[numero]){
+        return atualizacaoGestaoEmAndamento[numero];
+    }
 
-    try{
-
-        const resposta =
-            await fetch(
+    const requisicao = (async ()=>{
+        try{
+            const resposta = await fetch(
                 API_DIARIA +
                 "?tipo=ugd" +
                 "&ugd=UGD-" +
@@ -958,58 +1057,47 @@ async function buscarDadosDiarios(numero){
                 "&data=" +
                 encodeURIComponent(dataHoje()),
                 {
-                    cache:"no-store"
+                    cache:"no-store",
+                    keepalive:true
                 }
             );
 
+            if(!resposta.ok){
+                throw new Error("HTTP " + resposta.status);
+            }
 
-        if(!resposta.ok){
+            const dados = await resposta.json();
 
-            throw new Error(
-                "HTTP " +
-                resposta.status
+            dadosDiariosCache[numero] = dados;
+            salvarCacheLocal();
+
+            /*
+               Se o usuário estiver com esta UGD aberta,
+               atualiza o modal sem precisar clicar novamente.
+            */
+            atualizarUGDNoModal(numero, dados);
+
+            return dados;
+
+        }catch(erro){
+            console.error(
+                "Erro ao consultar Gestão Diária UGD-" + numero,
+                erro
             );
 
+            /*
+               NÃO apagamos um dado antigo que esteja disponível.
+               Assim uma falha temporária da API não deixa a tela vazia.
+            */
+            return dadosDiariosCache[numero] ?? null;
+
+        }finally{
+            delete atualizacaoGestaoEmAndamento[numero];
         }
+    })();
 
-
-        const dados =
-            await resposta.json();
-
-
-        /*
-           GUARDA O RESULTADO
-        */
-
-        dadosDiariosCache[numero] =
-            dados;
-
-
-        return dados;
-
-
-    }catch(erro){
-
-        console.error(
-            "Erro ao consultar Gestão Diária UGD-" +
-            numero,
-            erro
-        );
-
-
-        /*
-           Guarda null para evitar várias
-           tentativas seguidas na mesma página.
-        */
-
-        dadosDiariosCache[numero] =
-            null;
-
-
-        return null;
-
-    }
-
+    atualizacaoGestaoEmAndamento[numero] = requisicao;
+    return requisicao;
 }
 
 
@@ -1400,7 +1488,7 @@ async function carregarStatus(){
 
         promessas.push(
 
-            buscarDadosDiarios(numero)
+            buscarDadosDiarios(numero, true)
             .then(dados=>{
 
                 let status =
@@ -1560,151 +1648,69 @@ function carregarContadores(){
    ABRIR UGD
 ========================================================= */
 
-async function abrirUGD(numero){
+function abrirUGD(numero){
 
-    ugdSelecionada =
-        numero;
-
-
-    document.getElementById(
-        "modal"
-    ).style.display =
-        "flex";
-
+    ugdSelecionada = numero;
 
     /*
-       PRIMEIRO TENTA USAR O CACHE.
+       ABRE O MODAL PRIMEIRO.
+       Não existe await aqui: o clique nunca fica esperando o Google Sheets.
     */
+    document.getElementById("modal").style.display = "flex";
 
-    let dados =
-        dadosDiariosCache[numero];
-
+    const dados = dadosDiariosCache[numero];
 
     /*
-       Se ainda não estiver carregado,
-       faz a consulta.
+       Mostra imediatamente o último dado conhecido.
+       Se ainda não houver cache, mostra a tela e continua sem bloquear.
     */
+    let status = "OPERANDO";
+    let horimetro = "";
 
-    if(dados === undefined){
-
-        document.getElementById(
-            "modalConteudo"
-        ).innerHTML = `
-
-<h2>
-UGD-${numero}
-</h2>
-
-<p style="text-align:center;">
-Carregando informações...
-</p>
-
-`;
-
-        dados =
-            await buscarDadosDiarios(
-                numero
-            );
-
+    if(dados && dados.diario){
+        status = dados.diario.status || "OPERANDO";
+        horimetro = dados.diario.horimetro || "";
     }
 
-
-    let status =
-        "OPERANDO";
-
-
-    let horimetro =
-        "";
-
-
-    if(
-        dados &&
-        dados.diario
-    ){
-
-        status =
-            dados.diario.status ||
-            "OPERANDO";
-
-
-        horimetro =
-            dados.diario.horimetro ||
-            "";
-
-    }
-
-
-    aplicarStatus(
-        numero,
-        status
-    );
-
-
+    aplicarStatus(numero, status);
     atualizarPainel();
 
-
-    document.getElementById(
-        "modalConteudo"
-    ).innerHTML = `
-
-<h2>
-UGD-${numero}
-</h2>
-
+    document.getElementById("modalConteudo").innerHTML = `
+<h2>UGD-${numero}</h2>
 
 <div class="info-diaria">
-
-<span>
-📊 STATUS:
-${status}
-</span>
-
-<span>
-⏱️ HORÍMETRO:
-${horimetro || "Não informado"}
-</span>
-
+<span>📊 STATUS: ${status}</span>
+<span>⏱️ HORÍMETRO: ${horimetro || "Não informado"}</span>
 </div>
 
-
-<button
-class="botao registrar"
-onclick="registrarOcorrencia()">
-
+<button class="botao registrar" onclick="registrarOcorrencia()">
 📝 Registrar Ocorrência
-
 </button>
 
-
-<button
-class="botao historico"
-onclick="verHistorico()">
-
+<button class="botao historico" onclick="verHistorico()">
 📋 Ver Histórico
-
 </button>
 
-
-<button
-class="botao os-ativas"
-onclick="verOSAtivas()">
-
+<button class="botao os-ativas" onclick="verOSAtivas()">
 🔧 Ordens de Serviço Ativas
-
 </button>
 
-
-<button
-class="botao fechar"
-onclick="fecharModal()">
-
+<button class="botao fechar" onclick="fecharModal()">
 Fechar
-
 </button>
-
 `;
 
+    /*
+       ATUALIZAÇÃO EM SEGUNDO PLANO.
+       O usuário já pode usar o modal enquanto a API responde.
+    */
+    buscarDadosDiarios(numero, true).then(dadosAtualizados=>{
+        if(dadosAtualizados){
+            atualizarUGDNoModal(numero, dadosAtualizados);
+        }
+    });
 }
+
 
 
 /* =========================================================
@@ -2336,8 +2342,15 @@ function(event){
    CARREGAMENTO INICIAL
 ========================================================= */
 
-carregarContadores();
+/*
+   Primeiro recupera o último estado salvo no navegador.
+   Isso deixa a interface pronta imediatamente.
+*/
+carregarCacheLocal();
 
+atualizarStatusComCache();
+
+carregarContadores();
 carregarStatus();
 
 
@@ -2345,24 +2358,15 @@ carregarStatus();
    ATUALIZAÇÃO AUTOMÁTICA
 ========================================================= */
 
-setInterval(
+setInterval(()=>{
 
-    ()=>{
+    /*
+       NÃO apaga o cache.
+       A tela continua utilizável enquanto os dados novos chegam.
+    */
+    carregarStatus();
 
-        /*
-           Limpa somente os dados da Gestão Diária
-           para buscar informações atualizadas.
-        */
-
-        dadosDiariosCache = {};
-
-        carregarStatus();
-
-    },
-
-    60000
-
-);
+},60000);
 
 </script>
 

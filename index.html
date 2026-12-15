@@ -2,108 +2,701 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <base target="_blank">
+  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
       background: #f3f6f4;
-      color: #26352c;
-      padding: 30px;
+      color: #24352b;
+      font-family: Arial, sans-serif;
     }
 
-    .container {
-      max-width: 650px;
-      margin: 30px auto;
-      background: white;
-      border-radius: 16px;
-      padding: 35px;
-      text-align: center;
-      box-shadow: 0 5px 25px rgba(0,0,0,.08);
-      border-top: 6px solid #168447;
+    .topo {
+      background: #176b3a;
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 18px;
     }
 
-    .logo {
-      font-size: 15px;
-      font-weight: bold;
-      color: #168447;
+    .marca {
+      font-size: 11px;
       letter-spacing: 2px;
-      margin-bottom: 25px;
+      font-weight: bold;
+      opacity: .85;
     }
 
     h1 {
-      font-size: 25px;
+      font-size: 22px;
+      margin: 12px 0 6px;
+    }
+
+    .subtitulo {
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    .painel {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .indicador {
+      background: white;
+      border-radius: 9px;
+      padding: 14px;
+      flex: 1;
+      min-width: 110px;
+      border: 1px solid #e1e8e2;
+    }
+
+    .indicador strong {
+      display: block;
+      color: #176b3a;
+      font-size: 23px;
+      margin-bottom: 4px;
+    }
+
+    .indicador span {
+      font-size: 11px;
+      color: #718076;
+    }
+
+    .acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 0;
+      padding: 11px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .verde { background: #176b3a; color: white; }
+    .cinza { background: #e8eee9; color: #31513c; }
+    .vermelho { background: #fce8e7; color: #b42318; }
+    .azul { background: #e7efff; color: #2454a6; }
+
+    .busca {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d9e2db;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 15px;
+      background: white;
+    }
+
+    .busca:focus, input:focus, textarea:focus {
+      border-color: #176b3a;
+    }
+
+    .registro {
+      background: white;
+      border: 1px solid #e1e8e2;
+      border-radius: 10px;
+      padding: 16px;
       margin-bottom: 12px;
-      color: #174d32;
+    }
+
+    .registro-topo {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .codigo {
+      color: #176b3a;
+      font-size: 12px;
+      font-weight: bold;
     }
 
     .descricao {
-      color: #6b756e;
       font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 30px;
-    }
-
-    .botao {
-      display: inline-block;
-      background: #168447;
-      color: white;
-      text-decoration: none;
-      padding: 16px 28px;
-      border-radius: 9px;
-      font-size: 15px;
       font-weight: bold;
-      transition: .2s;
+      line-height: 1.5;
+      margin-bottom: 12px;
     }
 
-    .botao:hover {
-      background: #106536;
-      transform: translateY(-2px);
+    .campo {
+      margin-top: 10px;
     }
+
+    .campo label {
+      display: block;
+      font-size: 10px;
+      font-weight: bold;
+      color: #718076;
+      margin-bottom: 5px;
+      letter-spacing: .5px;
+    }
+
+    .conteudo {
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #405047;
+    }
+
+    .botoes-registro {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+      border-top: 1px solid #edf0ed;
+      padding-top: 12px;
+    }
+
+    .vazio {
+      text-align: center;
+      padding: 35px 15px;
+      color: #89958c;
+      background: white;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .modal-conteudo {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .modal h2 {
+      font-size: 19px;
+      margin: 0 0 18px;
+      color: #176b3a;
+    }
+
+    .form-campo {
+      margin-bottom: 13px;
+    }
+
+    .form-campo label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid #d9e2db;
+      border-radius: 7px;
+      padding: 11px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .modal-acoes {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .mensagem {
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .sucesso { background: #e7f5eb; color: #176b3a; }
+    .erro { background: #fdecec; color: #a32626; }
 
     .rodape {
-      margin-top: 30px;
-      font-size: 11px;
-      color: #9aa39c;
+      text-align: center;
+      color: #9aa59d;
+      font-size: 10px;
+      margin: 25px 0 5px;
+    }
+
+    #arquivoJson { display: none; }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .topo { padding: 18px; }
+      h1 { font-size: 19px; }
+      .botoes-registro button { flex: 1; }
     }
   </style>
 </head>
 
 <body>
 
-  <div class="container">
-
-    <div class="logo">OLIVEIRA ENERGIA</div>
-
+  <header class="topo">
+    <div class="marca">OLIVEIRA ENERGIA</div>
     <h1>Biblioteca de Modelos de OS</h1>
+    <div class="subtitulo">
+      Consulta, cadastro e gerenciamento de Ordens de Serviço
+    </div>
+  </header>
 
-    <p class="descricao">
-      Sistema de consulta e gerenciamento de modelos
-      para preenchimento de Ordens de Serviço.
-      <br>
-      Consulte, cadastre, edite e organize os modelos.
-    </p>
-
-    <a
-      class="botao"
-      href="https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec"
-      target="_blank">
-      ACESSAR BIBLIOTECA DE OS
-    </a>
-
-    <div class="rodape">
-      UTE MAUÉS | SISTEMA DE GESTÃO OPERACIONAL
+  <section class="painel">
+    <div class="indicador">
+      <strong id="total">0</strong>
+      <span>MODELOS CADASTRADOS</span>
     </div>
 
+    <div class="indicador">
+      <strong id="resultado">0</strong>
+      <span>RESULTADOS DA BUSCA</span>
+    </div>
+  </section>
+
+  <div id="mensagem" class="mensagem"></div>
+
+  <section class="acoes">
+    <button class="verde" onclick="novoModelo()">+ NOVO MODELO</button>
+
+    <button class="azul" onclick="document.getElementById('arquivoJson').click()">
+      IMPORTAR JSON
+    </button>
+
+    <button class="cinza" onclick="carregarDados()">ATUALIZAR</button>
+
+    <input
+      type="file"
+      id="arquivoJson"
+      accept=".json,application/json"
+      onchange="lerArquivoJson(event)"
+    >
+  </section>
+
+  <input
+    id="busca"
+    class="busca"
+    type="search"
+    placeholder="Pesquisar código, descrição, ocorrência ou serviço..."
+    oninput="filtrar()"
+  >
+
+  <main id="lista">
+    <div class="vazio">Carregando modelos...</div>
+  </main>
+
+  <footer class="rodape">
+    UTE MAUÉS | BIBLIOTECA DE MODELOS DE ORDEM DE SERVIÇO
+  </footer>
+
+  <!-- MODAL DE CADASTRO E EDIÇÃO -->
+  <div class="modal" id="modal">
+    <div class="modal-conteudo">
+
+      <h2 id="tituloModal">Novo modelo de OS</h2>
+
+      <input type="hidden" id="id">
+
+      <div class="form-campo">
+        <label>CÓDIGO</label>
+        <input id="codigo" placeholder="Ex.: 70">
+      </div>
+
+      <div class="form-campo">
+        <label>DESCRIÇÃO DA OS</label>
+        <textarea id="descricao" placeholder="Descrição principal da ocorrência"></textarea>
+      </div>
+
+      <div class="form-campo">
+        <label>DESCRIÇÃO DA SUB-OS / OCORRÊNCIA</label>
+        <textarea id="subdescricao" placeholder="Descreva a ocorrência identificada"></textarea>
+      </div>
+
+      <div class="form-campo">
+        <label>SERVIÇO REALIZADO</label>
+        <textarea id="servico" placeholder="Descreva o serviço executado e materiais utilizados"></textarea>
+      </div>
+
+      <div class="modal-acoes">
+        <button class="cinza" onclick="fecharModal()">CANCELAR</button>
+        <button class="verde" id="btnSalvar" onclick="salvar()">SALVAR MODELO</button>
+      </div>
+
+    </div>
   </div>
+
+<script>
+  let modelos = [];
+  let fuse = null;
+
+  function mensagem(texto, tipo) {
+    const el = document.getElementById('mensagem');
+    el.textContent = texto;
+    el.className = 'mensagem ' + tipo;
+    el.style.display = 'block';
+
+    window.setTimeout(() => {
+      el.style.display = 'none';
+    }, 6000);
+  }
+
+  function carregarDados() {
+    document.getElementById('lista').innerHTML =
+      '<div class="vazio">Carregando dados da planilha...</div>';
+
+    google.script.run
+      .withSuccessHandler(dados => {
+        modelos = dados || [];
+
+        fuse = new Fuse(modelos, {
+          keys: [
+            'codigo',
+            'descricao',
+            'subdescricao',
+            'servico'
+          ],
+          threshold: 0.38,
+          ignoreLocation: true
+        });
+
+        filtrar();
+      })
+      .withFailureHandler(erro => {
+        document.getElementById('lista').innerHTML =
+          '<div class="vazio">Não foi possível carregar os dados.</div>';
+
+        mensagem(erro.message || 'Erro ao carregar.', 'erro');
+      })
+      .listarModelos();
+  }
+
+  function filtrar() {
+    const termo = document.getElementById('busca').value.trim();
+
+    let resultados = termo
+      ? fuse.search(termo).map(item => item.item)
+      : modelos;
+
+    document.getElementById('total').textContent = modelos.length;
+    document.getElementById('resultado').textContent = resultados.length;
+
+    renderizar(resultados);
+  }
+
+  function criarCampo(titulo, texto) {
+    const div = document.createElement('div');
+    div.className = 'campo';
+
+    const label = document.createElement('label');
+    label.textContent = titulo;
+
+    const conteudo = document.createElement('div');
+    conteudo.className = 'conteudo';
+    conteudo.textContent = texto || 'Não informado.';
+
+    div.appendChild(label);
+    div.appendChild(conteudo);
+
+    return div;
+  }
+
+  function criarBotao(texto, classe, funcao) {
+    const botao = document.createElement('button');
+    botao.textContent = texto;
+    botao.className = classe;
+    botao.type = 'button';
+    botao.addEventListener('click', funcao);
+    return botao;
+  }
+
+  function renderizar(lista) {
+    const container = document.getElementById('lista');
+    container.replaceChildren();
+
+    if (!lista.length) {
+      const vazio = document.createElement('div');
+      vazio.className = 'vazio';
+      vazio.textContent = 'Nenhum modelo encontrado.';
+      container.appendChild(vazio);
+      return;
+    }
+
+    lista.forEach(modelo => {
+      const card = document.createElement('article');
+      card.className = 'registro';
+
+      const topo = document.createElement('div');
+      topo.className = 'registro-topo';
+
+      const codigo = document.createElement('span');
+      codigo.className = 'codigo';
+      codigo.textContent = modelo.codigo
+        ? 'CÓDIGO: ' + modelo.codigo
+        : 'SEM CÓDIGO';
+
+      topo.appendChild(codigo);
+
+      const titulo = document.createElement('div');
+      titulo.className = 'descricao';
+      titulo.textContent = modelo.descricao;
+
+      card.appendChild(topo);
+      card.appendChild(titulo);
+
+      card.appendChild(criarCampo(
+        'DESCRIÇÃO DA SUB-OS / OCORRÊNCIA',
+        modelo.subdescricao
+      ));
+
+      card.appendChild(criarCampo(
+        'SERVIÇO REALIZADO',
+        modelo.servico
+      ));
+
+      if (modelo.atualizadoEm) {
+        const data = document.createElement('div');
+        data.className = 'campo';
+        data.style.fontSize = '10px';
+        data.style.color = '#89958c';
+        data.textContent = 'Atualizado em: ' + modelo.atualizadoEm;
+        card.appendChild(data);
+      }
+
+      const botoes = document.createElement('div');
+      botoes.className = 'botoes-registro';
+
+      botoes.appendChild(criarBotao(
+        'COPIAR OS COMPLETA',
+        'verde',
+        () => copiarCompleta(modelo)
+      ));
+
+      botoes.appendChild(criarBotao(
+        'EDITAR',
+        'cinza',
+        () => editarModelo(modelo)
+      ));
+
+      botoes.appendChild(criarBotao(
+        'EXCLUIR',
+        'vermelho',
+        () => excluir(modelo)
+      ));
+
+      card.appendChild(botoes);
+      container.appendChild(card);
+    });
+  }
+
+  function copiarCompleta(modelo) {
+    const texto =
+      'CÓDIGO: ' + (modelo.codigo || '') + '\n\n' +
+      'DESCRIÇÃO DA OS:\n' + (modelo.descricao || '') + '\n\n' +
+      'DESCRIÇÃO DA SUB-OS:\n' + (modelo.subdescricao || '') + '\n\n' +
+      'SERVIÇO REALIZADO:\n' + (modelo.servico || '');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto)
+        .then(() => mensagem('OS completa copiada!', 'sucesso'))
+        .catch(() => copiarAlternativo(texto));
+    } else {
+      copiarAlternativo(texto);
+    }
+  }
+
+  function copiarAlternativo(texto) {
+    const campo = document.createElement('textarea');
+    campo.value = texto;
+    document.body.appendChild(campo);
+    campo.select();
+
+    try {
+      document.execCommand('copy');
+      mensagem('OS completa copiada!', 'sucesso');
+    } catch (e) {
+      mensagem('Não foi possível copiar automaticamente.', 'erro');
+    }
+
+    campo.remove();
+  }
+
+  function novoModelo() {
+    limparFormulario();
+    document.getElementById('tituloModal').textContent = 'Novo modelo de OS';
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function editarModelo(modelo) {
+    document.getElementById('id').value = modelo.id;
+    document.getElementById('codigo').value = modelo.codigo;
+    document.getElementById('descricao').value = modelo.descricao;
+    document.getElementById('subdescricao').value = modelo.subdescricao;
+    document.getElementById('servico').value = modelo.servico;
+
+    document.getElementById('tituloModal').textContent = 'Editar modelo de OS';
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function limparFormulario() {
+    ['id', 'codigo', 'descricao', 'subdescricao', 'servico']
+      .forEach(id => document.getElementById(id).value = '');
+  }
+
+  function fecharModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function salvar() {
+    const botao = document.getElementById('btnSalvar');
+
+    const dados = {
+      id: document.getElementById('id').value,
+      codigo: document.getElementById('codigo').value,
+      descricao: document.getElementById('descricao').value,
+      subdescricao: document.getElementById('subdescricao').value,
+      servico: document.getElementById('servico').value
+    };
+
+    if (!dados.descricao.trim()) {
+      mensagem('Informe a descrição da OS.', 'erro');
+      return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = 'SALVANDO...';
+
+    google.script.run
+      .withSuccessHandler(resposta => {
+        botao.disabled = false;
+        botao.textContent = 'SALVAR MODELO';
+
+        fecharModal();
+        carregarDados();
+        mensagem(resposta.mensagem, 'sucesso');
+      })
+      .withFailureHandler(erro => {
+        botao.disabled = false;
+        botao.textContent = 'SALVAR MODELO';
+        mensagem(erro.message || 'Erro ao salvar.', 'erro');
+      })
+      .salvarModelo(dados);
+  }
+
+  function excluir(modelo) {
+    if (!confirm(
+      'Deseja realmente excluir o modelo de código ' +
+      (modelo.codigo || 'sem código') + '?'
+    )) return;
+
+    google.script.run
+      .withSuccessHandler(resposta => {
+        carregarDados();
+        mensagem(resposta.mensagem, 'sucesso');
+      })
+      .withFailureHandler(erro => {
+        mensagem(erro.message || 'Erro ao excluir.', 'erro');
+      })
+      .excluirModelo(modelo.id);
+  }
+
+  // Lê o arquivo JSON selecionado
+  function lerArquivoJson(evento) {
+    const arquivo = evento.target.files[0];
+
+    if (!arquivo) return;
+
+    const leitor = new FileReader();
+
+    leitor.onload = function(e) {
+      try {
+        let dados = JSON.parse(e.target.result);
+
+        // Aceita tanto uma lista direta quanto {dados: [...]}
+        if (!Array.isArray(dados) && Array.isArray(dados.dados)) {
+          dados = dados.dados;
+        }
+
+        if (!Array.isArray(dados)) {
+          throw new Error(
+            'O JSON deve conter uma lista de registros.'
+          );
+        }
+
+        if (!confirm(
+          'Foram encontrados ' + dados.length +
+          ' registros.\n\nDeseja importar todos para a planilha? ' +
+          'Os registros serão adicionados, sem apagar os existentes.'
+        )) return;
+
+        mensagem('Importando registros para o Google Sheets...', 'sucesso');
+
+        google.script.run
+          .withSuccessHandler(resposta => {
+            carregarDados();
+            mensagem(resposta.mensagem, 'sucesso');
+          })
+          .withFailureHandler(erro => {
+            mensagem(erro.message || 'Erro na importação.', 'erro');
+          })
+          .importarModelos(dados);
+
+      } catch (erro) {
+        mensagem('Erro no arquivo JSON: ' + erro.message, 'erro');
+      } finally {
+        evento.target.value = '';
+      }
+    };
+
+    leitor.onerror = function() {
+      mensagem('Não foi possível ler o arquivo.', 'erro');
+      evento.target.value = '';
+    };
+
+    leitor.readAsText(arquivo, 'UTF-8');
+  }
+
+  // Carrega os dados ao abrir o sistema
+  window.addEventListener('load', carregarDados);
+</script>
 
 </body>
 </html>

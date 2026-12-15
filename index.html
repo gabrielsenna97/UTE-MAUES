@@ -1,823 +1,190 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Biblioteca de OS - UTE Maués</title>
-
   <style>
-    :root {
-      --verde: #176b45;
-      --verde-escuro: #104b32;
-      --verde-claro: #e9f5ee;
-      --fundo: #f4f7f5;
-      --texto: #25352d;
-      --cinza: #6b7770;
-      --borda: #dce5df;
-      --branco: #ffffff;
-      --vermelho: #bd3535;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--fundo);
-      color: var(--texto);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    header {
-      background: linear-gradient(120deg, var(--verde-escuro), var(--verde));
-      color: white;
-      padding: 25px 6%;
-    }
-
-    .topo {
-      max-width: 1200px;
-      margin: auto;
-    }
-
-    .topo h1 {
-      font-size: 25px;
-      margin: 0 0 7px;
-    }
-
-    .topo p {
-      margin: 0;
-      font-size: 13px;
-      opacity: .85;
-    }
-
-    main {
-      max-width: 1200px;
-      margin: 25px auto;
-      padding: 0 20px 40px;
-    }
-
-    .painel {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .indicador {
-      background: white;
-      padding: 17px;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-    }
-
-    .indicador span {
-      display: block;
-      color: var(--cinza);
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-
-    .indicador strong {
-      font-size: 25px;
-      color: var(--verde);
-    }
-
-    .acoes {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 15px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-
-    .primario {
-      background: var(--verde);
-      color: white;
-    }
-
-    .secundario {
-      background: white;
-      border: 1px solid var(--borda);
-      color: var(--texto);
-    }
-
-    .pesquisa {
-      background: white;
-      border: 1px solid var(--borda);
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 18px;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #d5ded8;
-      border-radius: 7px;
-      font: inherit;
-      font-size: 14px;
-      outline: none;
-      background: white;
-    }
-
-    input:focus, textarea:focus {
-      border-color: var(--verde);
-      box-shadow: 0 0 0 2px #176b4518;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 105px;
-    }
-
-    .pesquisa input {
-      border: 0;
-      box-shadow: none;
-      padding: 5px;
-    }
-
-    .lista {
-      display: grid;
-      gap: 13px;
-    }
-
-    .card {
-      background: white;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 17px;
-    }
-
-    .card-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 13px;
-    }
-
-    .codigo {
-      display: inline-block;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-      padding: 6px 11px;
-      border-radius: 5px;
-      font-weight: bold;
-      font-size: 13px;
-    }
-
-    .campo {
-      margin: 12px 0;
-    }
-
-    .campo strong {
-      display: block;
-      color: var(--cinza);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: .4px;
-      margin-bottom: 5px;
-    }
-
-    .campo p {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .card-acoes {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      border-top: 1px solid #edf1ee;
-      padding-top: 13px;
-      margin-top: 14px;
-    }
-
-    .editar {
-      background: #fff4dd;
-      color: #8a5b00;
-    }
-
-    .copiar {
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-    }
-
-    .vazio {
-      text-align: center;
-      background: white;
-      border: 1px dashed var(--borda);
-      padding: 35px 15px;
-      border-radius: 10px;
-      color: var(--cinza);
-      font-size: 13px;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      background: #0008;
-      padding: 15px;
-      overflow-y: auto;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal.aberto {
-      display: flex;
-    }
-
-    .modal-conteudo {
-      width: 100%;
-      max-width: 650px;
-      background: white;
-      border-radius: 12px;
-      padding: 23px;
-      margin: auto;
-    }
-
-    .modal h2 {
-      margin: 0 0 5px;
-      font-size: 20px;
-    }
-
-    .subtitulo {
-      color: var(--cinza);
-      font-size: 12px;
-      margin: 0 0 20px;
-    }
-
-    .form-campo {
-      margin-bottom: 14px;
-    }
-
-    .form-campo label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-
-    .modal-acoes {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 20px;
-    }
-
-    .mensagem {
-      padding: 12px;
-      border-radius: 7px;
-      margin-bottom: 15px;
-      display: none;
-      font-size: 13px;
-    }
-
-    .mensagem.erro {
-      display: block;
-      background: #ffeded;
-      color: #a52c2c;
-    }
-
-    .mensagem.sucesso {
-      display: block;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-    }
-
-    .rodape {
-      color: var(--cinza);
-      text-align: center;
-      font-size: 11px;
-      margin-top: 30px;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 20px;
-      }
-
-      .topo h1 {
-        font-size: 21px;
-      }
-
-      main {
-        margin-top: 17px;
-        padding: 0 12px 30px;
-      }
-
-      .painel {
-        gap: 7px;
-      }
-
-      .indicador {
-        padding: 12px 9px;
-      }
-
-      .indicador strong {
-        font-size: 21px;
-      }
-
-      .indicador span {
-        font-size: 10px;
-      }
-
-      .card {
-        padding: 13px;
-      }
-
-      .card-acoes button {
-        flex: 1;
-      }
-    }
+    :root{--green:#145c3b;--green2:#1d7650;--pale:#eaf4ee;--ink:#1f2933;--muted:#667085;--line:#e4e9e6;--bg:#f5f7f6;--white:#fff;--danger:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}
+    .top{background:linear-gradient(120deg,#104b32,#1d7650);color:#fff;padding:22px 24px}
+    .top-inner{max-width:1180px;margin:auto}.eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:700;opacity:.8}
+    h1{font-size:23px;margin:7px 0 5px}.subtitle{margin:0;color:#e0eee6;font-size:13px}
+    .wrap{max-width:1180px;margin:22px auto;padding:0 18px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+    .search{flex:1;min-width:230px;position:relative}.search input{width:100%;padding:13px 14px 13px 40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;outline:none}
+    .search:before{content:"⌕";position:absolute;left:14px;top:8px;font-size:23px;color:#758579}
+    button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:13px}
+    button:disabled{opacity:.55;cursor:wait}.primary{background:var(--green);color:#fff}.secondary{background:#fff;color:var(--green);border:1px solid #cddbd2}.light{background:var(--pale);color:var(--green)}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 17px}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px;color:var(--green)}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+    .panel-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .panel-head h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:12px}
+    .list{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .item{padding:17px 18px;border-bottom:1px solid var(--line);min-width:0}.item:nth-child(odd){border-right:1px solid var(--line)}
+    .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .code{display:inline-block;background:var(--pale);color:var(--green);font-weight:700;border-radius:6px;padding:5px 8px;font-size:12px}
+    .item h3{font-size:14px;line-height:1.4;margin:10px 0 7px}.sub{color:#52605a;font-size:12px;line-height:1.5;white-space:pre-wrap}
+    .item-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.item-actions button{padding:7px 10px;font-size:12px}
+    .empty{padding:38px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+    .overlay{position:fixed;inset:0;background:#14251dcc;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+    .modal{background:#fff;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:15px;box-shadow:0 20px 60px #0003}
+    .modal-head{padding:18px 21px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .modal-head h2{margin:0;font-size:17px}.close{background:#f1f4f2;color:#34443b;padding:7px 11px}
+    .form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+    label{font-weight:700;font-size:12px;color:#46534b}input,textarea{font:14px Arial;border:1px solid #d7dfda;border-radius:8px;padding:11px;outline:none;width:100%}
+    input:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1d765015}textarea{resize:vertical;min-height:100px;line-height:1.45}
+    .modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+    .notice{padding:10px 13px;border-radius:8px;background:#f0f7f2;color:var(--green);font-size:12px;line-height:1.4;margin:0 20px 15px}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#182820;color:#fff;padding:12px 17px;border-radius:9px;display:none;z-index:9;max-width:90%;box-shadow:0 5px 25px #0003}
+    .loading{padding:30px;text-align:center;color:var(--muted)}
+    @media(max-width:700px){.top{padding:19px 16px}.wrap{margin:14px auto;padding:0 10px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:19px}.list{grid-template-columns:1fr}.item:nth-child(odd){border-right:0}.form{grid-template-columns:1fr}.field.full{grid-column:auto}.panel-head{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
-
 <body>
-
-<header>
-  <div class="topo">
+  <header class="top"><div class="top-inner">
+    <div class="eyebrow">OLIVEIRA ENERGIA · UTE MAUÉS</div>
     <h1>Biblioteca de Modelos de OS</h1>
-    <p>UTE Maués | Consulta, cadastro e atualização de Ordens de Serviço</p>
+    <p class="subtitle">Consulte, cadastre e mantenha os modelos de ordens de serviço.</p>
+  </div></header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="search"><input id="busca" type="search" placeholder="Pesquisar por código, descrição ou serviço..."></div>
+      <button class="primary" id="nova">＋ Nova OS</button>
+      <button class="secondary" id="importar">Importar JSON</button>
+      <button class="secondary" id="atualizar">Atualizar</button>
+      <input id="arquivo" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><small>Modelos cadastrados</small><strong id="total">—</strong></div>
+      <div class="stat"><small>Resultados da pesquisa</small><strong id="resultados">—</strong></div>
+      <div class="stat"><small>Última atualização</small><strong id="hora" style="font-size:14px;margin-top:10px">—</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Modelos disponíveis</h2><span class="muted" id="legenda">Carregando biblioteca...</span></div>
+      <div id="lista" class="list"><div class="loading">Carregando modelos...</div></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+      <div class="modal-head"><h2 id="tituloModal">Nova OS</h2><button class="close" id="fechar">✕</button></div>
+      <form id="formOS">
+        <div class="form">
+          <input id="id" type="hidden">
+          <div class="field"><label for="codigo">Código da OS *</label><input id="codigo" required maxlength="80" placeholder="Ex.: 70"></div>
+          <div class="field"><label for="descricao">Descrição da OS *</label><input id="descricao" required placeholder="Descrição resumida"></div>
+          <div class="field full"><label for="subdescricao">Descrição da ocorrência / Sub-OS</label><textarea id="subdescricao" placeholder="Descreva a ocorrência..."></textarea></div>
+          <div class="field full"><label for="servico">Serviço realizado</label><textarea id="servico" placeholder="Descreva o serviço executado..."></textarea></div>
+        </div>
+        <p class="notice" id="aviso">Os campos marcados com * são obrigatórios. Para editar um modelo existente, a senha será solicitada somente após clicar em “Confirmar alterações”.</p>
+        <div class="modal-foot"><button type="button" class="secondary" id="cancelar">Cancelar</button><button type="submit" class="primary" id="confirmar">Cadastrar OS</button></div>
+      </form>
+    </section>
   </div>
-</header>
-
-<main>
-
-  <section class="painel">
-    <div class="indicador">
-      <span>Total de modelos</span>
-      <strong id="total">0</strong>
-    </div>
-
-    <div class="indicador">
-      <span>Resultados encontrados</span>
-      <strong id="resultados">0</strong>
-    </div>
-
-    <div class="indicador">
-      <span>Situação</span>
-      <strong id="situacao" style="font-size:15px">Carregando</strong>
-    </div>
-  </section>
-
-  <section class="acoes">
-    <button class="primario" onclick="novoModelo()">
-      + Adicionar nova OS
-    </button>
-
-    <button class="secundario" onclick="document.getElementById('arquivoJson').click()">
-      Importar JSON
-    </button>
-
-    <button class="secundario" onclick="carregarModelos()">
-      Atualizar lista
-    </button>
-
-    <input
-      type="file"
-      id="arquivoJson"
-      accept=".json,application/json"
-      style="display:none"
-      onchange="importarJSON(event)"
-    >
-  </section>
-
-  <section class="pesquisa">
-    <input
-      type="search"
-      id="busca"
-      placeholder="Pesquisar por código, descrição ou serviço..."
-      oninput="renderizar()"
-    >
-  </section>
-
-  <div id="mensagem" class="mensagem"></div>
-
-  <section id="lista" class="lista">
-    <div class="vazio">Carregando modelos de OS...</div>
-  </section>
-
-  <div class="rodape">
-    Biblioteca de Modelos de OS | UTE Maués
-  </div>
-
-</main>
-
-<!-- MODAL DE CADASTRO E EDIÇÃO -->
-
-<div class="modal" id="modal">
-  <div class="modal-conteudo">
-
-    <h2 id="tituloModal">Nova OS</h2>
-    <p class="subtitulo" id="subtituloModal">
-      Preencha os dados do modelo de OS.
-    </p>
-
-    <div class="form-campo">
-      <label for="codigo">Código da OS *</label>
-      <input id="codigo" placeholder="Ex.: 070">
-    </div>
-
-    <div class="form-campo">
-      <label for="descricao">Descrição da OS *</label>
-      <textarea id="descricao" placeholder="Descrição principal da OS"></textarea>
-    </div>
-
-    <div class="form-campo">
-      <label for="subdescricao">Descrição complementar</label>
-      <textarea id="subdescricao" placeholder="Informações complementares"></textarea>
-    </div>
-
-    <div class="form-campo">
-      <label for="servico">Serviço realizado</label>
-      <textarea id="servico" placeholder="Descreva o serviço realizado"></textarea>
-    </div>
-
-    <div class="modal-acoes">
-      <button class="secundario" onclick="fecharModal()">
-        Cancelar
-      </button>
-
-      <button class="primario" id="botaoSalvar" onclick="confirmarSalvamento()">
-        Salvar OS
-      </button>
-    </div>
-
-  </div>
-</div>
+  <div class="toast" id="toast"></div>
 
 <script>
   let modelos = [];
-  let modeloEditando = null;
-  let processando = false;
-
   const $ = id => document.getElementById(id);
-
-  function mostrarMensagem(texto, tipo) {
-    const elemento = $('mensagem');
-
-    elemento.textContent = texto;
-    elemento.className = 'mensagem ' + tipo;
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    setTimeout(() => {
-      elemento.className = 'mensagem';
-      elemento.textContent = '';
-    }, 5000);
+  const normalizar = v => String(v || '').toLocaleLowerCase('pt-BR');
+  const escapar = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function aviso(msg, erro=false) {
+    const t=$('toast'); t.textContent=msg; t.style.background=erro?'#9f2921':'#182820'; t.style.display='block';
+    clearTimeout(aviso.timer); aviso.timer=setTimeout(()=>t.style.display='none',3500);
   }
-
-  function carregarModelos() {
-    $('situacao').textContent = 'Carregando';
-    $('lista').innerHTML =
-      '<div class="vazio">Carregando modelos de OS...</div>';
-
-    google.script.run
-      .withSuccessHandler(function(dados) {
-        modelos = Array.isArray(dados) ? dados : [];
-
-        $('situacao').textContent = 'Atualizado';
-
-        renderizar();
-      })
-      .withFailureHandler(function(erro) {
-        $('situacao').textContent = 'Erro';
-
-        $('lista').innerHTML =
-          '<div class="vazio">Não foi possível carregar os modelos. ' +
-          escaparHTML(erro.message || String(erro)) +
-          '</div>';
-      })
-      .listarModelos();
+  function carregar() {
+    $('lista').innerHTML='<div class="loading">Carregando modelos...</div>';
+    google.script.run.withSuccessHandler(dados=>{
+      modelos=Array.isArray(dados)?dados:[];
+      $('total').textContent=modelos.length;
+      $('hora').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      renderizar();
+    }).withFailureHandler(e=>{ $('lista').innerHTML='<div class="empty">Não foi possível carregar a biblioteca.<br>'+escapar(e.message||e)+'</div>'; aviso('Falha ao carregar os modelos.',true); }).listarModelos();
   }
-
-  function escaparHTML(valor) {
-    return String(valor == null ? '' : valor)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
   function renderizar() {
-    const termo = $('busca').value.trim().toLowerCase();
-
-    const encontrados = modelos.filter(modelo => {
-      const texto = [
-        modelo.codigo,
-        modelo.descricao,
-        modelo.subdescricao,
-        modelo.servico
-      ].join(' ').toLowerCase();
-
-      return texto.includes(termo);
-    });
-
-    $('total').textContent = modelos.length;
-    $('resultados').textContent = encontrados.length;
-
-    if (!encontrados.length) {
-      $('lista').innerHTML =
-        '<div class="vazio">Nenhuma OS encontrada.</div>';
-      return;
+    const termo=normalizar($('busca').value.trim());
+    const filtrados=modelos.filter(m=>[m.codigo,m.descricao,m.subdescricao,m.servico].some(v=>normalizar(v).includes(termo)));
+    $('resultados').textContent=filtrados.length;
+    $('legenda').textContent=filtrados.length+' modelo(s) exibido(s)';
+    if(!filtrados.length){$('lista').innerHTML='<div class="empty">Nenhum modelo encontrado.<br>Tente outro termo de pesquisa ou cadastre uma nova OS.</div>';return;}
+    $('lista').innerHTML=filtrados.map(m=>`
+      <article class="item">
+        <div class="item-top"><span class="code">OS ${escapar(m.codigo||'SEM CÓDIGO')}</span><span class="muted">${escapar(m.atualizadoEm||'')}</span></div>
+        <h3>${escapar(m.descricao)}</h3>
+        ${m.subdescricao?`<div class="sub">${escapar(m.subdescricao)}</div>`:''}
+        <div class="item-actions">
+          <button class="light" data-action="copiar" data-id="${escapar(m.id)}">Copiar texto</button>
+          <button class="secondary" data-action="editar" data-id="${escapar(m.id)}">Editar</button>
+        </div>
+      </article>`).join('');
+  }
+  function abrir(m=null) {
+    $('formOS').reset(); $('id').value=m?.id||'';
+    $('codigo').value=m?.codigo||''; $('descricao').value=m?.descricao||'';
+    $('subdescricao').value=m?.subdescricao||''; $('servico').value=m?.servico||'';
+    const edicao=!!m;
+    $('tituloModal').textContent=edicao?'Editar modelo de OS':'Cadastrar nova OS';
+    $('confirmar').textContent=edicao?'Confirmar alterações':'Cadastrar OS';
+    $('aviso').textContent=edicao?'A senha será solicitada somente agora, após clicar em “Confirmar alterações”.':'Nova OS não exige senha. Os campos marcados com * são obrigatórios.';
+    $('overlay').style.display='flex'; $('codigo').focus();
+  }
+  function fechar(){ $('overlay').style.display='none'; }
+  $('nova').addEventListener('click',()=>abrir());
+  $('fechar').addEventListener('click',fechar); $('cancelar').addEventListener('click',fechar);
+  $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))fechar();});
+  $('busca').addEventListener('input',renderizar);
+  $('atualizar').addEventListener('click',carregar);
+  $('lista').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-action]'); if(!b)return;
+    const m=modelos.find(x=>x.id===b.dataset.id); if(!m)return;
+    if(b.dataset.action==='editar'){abrir(m);return;}
+    const texto=`CÓDIGO: ${m.codigo}\nDESCRIÇÃO: ${m.descricao}\n\nOCORRÊNCIA:\n${m.subdescricao||''}\n\nSERVIÇO REALIZADO:\n${m.servico||''}`;
+    try{await navigator.clipboard.writeText(texto);aviso('Texto da OS copiado.');}
+    catch(err){aviso('Não foi possível copiar automaticamente neste navegador.',true);}
+  });
+  $('formOS').addEventListener('submit',e=>{
+    e.preventDefault();
+    const id=$('id').value;
+    const dados={id,codigo:$('codigo').value,descricao:$('descricao').value,subdescricao:$('subdescricao').value,servico:$('servico').value};
+    let senha='';
+    if(id){
+      senha=prompt('Digite a senha para confirmar a alteração desta OS:');
+      if(senha===null)return;
     }
-
-    $('lista').innerHTML = encontrados.map(modelo => `
-      <article class="card">
-
-        <div class="card-topo">
-          <span class="codigo">
-            OS ${escaparHTML(modelo.codigo)}
-          </span>
-        </div>
-
-        <div class="campo">
-          <strong>Descrição da OS</strong>
-          <p>${escaparHTML(modelo.descricao)}</p>
-        </div>
-
-        <div class="campo">
-          <strong>Descrição complementar</strong>
-          <p>${escaparHTML(modelo.subdescricao || 'Não informada')}</p>
-        </div>
-
-        <div class="campo">
-          <strong>Serviço realizado</strong>
-          <p>${escaparHTML(modelo.servico || 'Não informado')}</p>
-        </div>
-
-        <div class="card-acoes">
-          <button class="copiar"
-            onclick="copiarModelo('${escaparHTML(modelo.id)}')">
-            Copiar OS
-          </button>
-
-          <button class="editar"
-            onclick="editarModelo('${escaparHTML(modelo.id)}')">
-            Editar
-          </button>
-        </div>
-
-      </article>
-    `).join('');
-  }
-
-  function novoModelo() {
-    modeloEditando = null;
-
-    $('tituloModal').textContent = 'Adicionar nova OS';
-    $('subtituloModal').textContent =
-      'Preencha os dados para cadastrar um novo modelo.';
-
-    $('codigo').value = '';
-    $('descricao').value = '';
-    $('subdescricao').value = '';
-    $('servico').value = '';
-
-    $('botaoSalvar').textContent = 'Cadastrar OS';
-
-    $('modal').classList.add('aberto');
-  }
-
-  function editarModelo(id) {
-    const modelo = modelos.find(item => item.id === id);
-
-    if (!modelo) {
-      mostrarMensagem('Não foi possível localizar esta OS.', 'erro');
-      return;
-    }
-
-    modeloEditando = modelo;
-
-    $('tituloModal').textContent = 'Editar OS ' + modelo.codigo;
-    $('subtituloModal').textContent =
-      'Altere os campos e confirme para salvar as alterações.';
-
-    $('codigo').value = modelo.codigo || '';
-    $('descricao').value = modelo.descricao || '';
-    $('subdescricao').value = modelo.subdescricao || '';
-    $('servico').value = modelo.servico || '';
-
-    $('botaoSalvar').textContent = 'Confirmar alterações';
-
-    $('modal').classList.add('aberto');
-  }
-
-  function fecharModal() {
-    $('modal').classList.remove('aberto');
-  }
-
-  /**
-   * A senha é solicitada somente depois que o usuário
-   * clica em Confirmar alterações.
-   */
-  function confirmarSalvamento() {
-    if (processando) return;
-
-    const dados = {
-      id: modeloEditando ? modeloEditando.id : '',
-      codigo: $('codigo').value.trim(),
-      descricao: $('descricao').value.trim(),
-      subdescricao: $('subdescricao').value.trim(),
-      servico: $('servico').value.trim()
+    $('confirmar').disabled=true;
+    google.script.run.withSuccessHandler(r=>{
+      $('confirmar').disabled=false; fechar(); aviso(r.mensagem||'Salvo com sucesso.'); carregar();
+    }).withFailureHandler(err=>{
+      $('confirmar').disabled=false; aviso(err.message||'Não foi possível salvar.',true);
+    }).salvarModelo(dados,senha);
+  });
+  $('importar').addEventListener('click',()=>$('arquivo').click());
+  $('arquivo').addEventListener('change',()=>{
+    const file=$('arquivo').files[0]; if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const parsed=JSON.parse(reader.result);
+        const lista=Array.isArray(parsed)?parsed:(parsed.dados||parsed.modelos||parsed.data);
+        if(!Array.isArray(lista))throw new Error('O JSON deve conter uma lista de modelos.');
+        if(!confirm('Importar '+lista.length+' registro(s)? Modelos já existentes serão ignorados.'))return;
+        $('importar').disabled=true;
+        google.script.run.withSuccessHandler(r=>{
+          $('importar').disabled=false; $('arquivo').value='';
+          aviso(`Importação concluída: ${r.importadas} nova(s), ${r.ignoradas} ignorada(s).`); carregar();
+        }).withFailureHandler(err=>{
+          $('importar').disabled=false; $('arquivo').value=''; aviso(err.message||'Erro na importação.',true);
+        }).importarModelos(lista);
+      }catch(err){aviso(err.message||'Arquivo JSON inválido.',true);$('arquivo').value='';}
     };
-
-    if (!dados.codigo || !dados.descricao) {
-      mostrarMensagem(
-        'Preencha o código e a descrição da OS.',
-        'erro'
-      );
-      return;
-    }
-
-    let senha = '';
-
-    if (modeloEditando) {
-      senha = prompt(
-        'CONFIRMAÇÃO DE EDIÇÃO\n\nDigite a senha para confirmar as alterações:'
-      );
-
-      if (senha === null) {
-        return;
-      }
-    }
-
-    processando = true;
-    $('botaoSalvar').disabled = true;
-    $('botaoSalvar').textContent = 'Salvando...';
-
-    google.script.run
-      .withSuccessHandler(function(resposta) {
-        processando = false;
-        $('botaoSalvar').disabled = false;
-
-        fecharModal();
-
-        mostrarMensagem(
-          resposta.mensagem || 'Operação concluída.',
-          'sucesso'
-        );
-
-        carregarModelos();
-      })
-      .withFailureHandler(function(erro) {
-        processando = false;
-        $('botaoSalvar').disabled = false;
-        $('botaoSalvar').textContent =
-          modeloEditando ? 'Confirmar alterações' : 'Cadastrar OS';
-
-        mostrarMensagem(
-          erro.message || 'Não foi possível salvar.',
-          'erro'
-        );
-      })
-      .salvarModelo(dados, senha);
-  }
-
-  function copiarModelo(id) {
-    const modelo = modelos.find(item => item.id === id);
-
-    if (!modelo) return;
-
-    const texto = [
-      'CÓDIGO: ' + modelo.codigo,
-      '',
-      'DESCRIÇÃO DA OS:',
-      modelo.descricao,
-      '',
-      'DESCRIÇÃO COMPLEMENTAR:',
-      modelo.subdescricao || '',
-      '',
-      'SERVIÇO REALIZADO:',
-      modelo.servico || ''
-    ].join('\n');
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto)
-        .then(() => mostrarMensagem('OS copiada com sucesso.', 'sucesso'))
-        .catch(() => copiarAlternativo(texto));
-    } else {
-      copiarAlternativo(texto);
-    }
-  }
-
-  function copiarAlternativo(texto) {
-    const area = document.createElement('textarea');
-
-    area.value = texto;
-    document.body.appendChild(area);
-    area.select();
-
-    try {
-      document.execCommand('copy');
-      mostrarMensagem('OS copiada com sucesso.', 'sucesso');
-    } catch (erro) {
-      mostrarMensagem('Não foi possível copiar a OS.', 'erro');
-    }
-
-    area.remove();
-  }
-
-  function importarJSON(evento) {
-    const arquivo = evento.target.files[0];
-
-    if (!arquivo) return;
-
-    const leitor = new FileReader();
-
-    leitor.onload = function(e) {
-      try {
-        const json = JSON.parse(e.target.result);
-
-        let dados = Array.isArray(json)
-          ? json
-          : json.dados || json.modelos || json.data;
-
-        if (!Array.isArray(dados)) {
-          throw new Error(
-            'O JSON precisa conter uma lista de modelos.'
-          );
-        }
-
-        const confirmar = confirm(
-          'Foram encontrados ' + dados.length +
-          ' registros no arquivo.\n\nDeseja importar para a Biblioteca de OS?'
-        );
-
-        if (!confirmar) {
-          evento.target.value = '';
-          return;
-        }
-
-        $('situacao').textContent = 'Importando';
-
-        google.script.run
-          .withSuccessHandler(function(resposta) {
-            mostrarMensagem(
-              resposta.mensagem +
-              ' Novas OS: ' + resposta.importadas +
-              '. Ignoradas por duplicidade: ' + resposta.ignoradas + '.',
-              'sucesso'
-            );
-
-            carregarModelos();
-          })
-          .withFailureHandler(function(erro) {
-            mostrarMensagem(
-              erro.message || 'Falha na importação.',
-              'erro'
-            );
-
-            $('situacao').textContent = 'Erro';
-          })
-          .importarModelos(dados);
-
-      } catch (erro) {
-        mostrarMensagem(
-          'Erro ao ler o JSON: ' + erro.message,
-          'erro'
-        );
-      }
-
-      evento.target.value = '';
-    };
-
-    leitor.onerror = function() {
-      mostrarMensagem('Não foi possível ler o arquivo.', 'erro');
-      evento.target.value = '';
-    };
-
-    leitor.readAsText(arquivo, 'UTF-8');
-  }
-
-  carregarModelos();
+    reader.readAsText(file,'UTF-8');
+  });
+  carregar();
 </script>
-
 </body>
 </html>

@@ -2,348 +2,108 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1118">
-<title>Gestão de Ocorrências | UTE Maués</title>
-<style>
-:root{--bg:#0b1118;--panel:#121c26;--line:#2b3b49;--text:#edf3f7;--muted:#91a2b1;--green:#20b26b;--yellow:#f3c846;--orange:#f28b35;--red:#e34b4b;--blue:#3987e8}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at top,#1a2b38,#0b1118 65%);color:var(--text);font:14px/1.45 "Segoe UI",Arial,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}
-button{touch-action:manipulation}
-.app{max-width:1500px;margin:auto;padding:16px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:linear-gradient(120deg,#182632,#101820);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 35px #0004}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-mark{width:46px;height:46px;flex-shrink:0;border-radius:12px;background:linear-gradient(145deg,#24b66d,#087b43);display:grid;place-items:center;font-size:24px;box-shadow:inset 0 1px #ffffff55,0 6px 18px #00843d44}
-.eyebrow{font-size:10px;letter-spacing:1.5px;color:#8ca0ae;font-weight:800}
-.brand h1{margin:2px 0;font-size:clamp(18px,3vw,27px);line-height:1.2}
-.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.live{display:flex;align-items:center;gap:7px;color:#a8b9c6;font-size:11px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #20b26b}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 2px 11px}
-.section-head h2{font-size:14px;margin:0;letter-spacing:.5px}
-.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}
-.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.metric{position:relative;min-height:76px;padding:11px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#192733,#111a23);cursor:pointer;text-align:left;color:var(--text);overflow:hidden}
-.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--metric,#8595a2)}
-.metric:active{transform:scale(.98)}
-.metric .n{font-size:25px;font-weight:850;line-height:1.1}
-.metric .label{margin-top:6px;font-size:9px;font-weight:800;letter-spacing:.3px;color:#b3c0ca}
-.metric.operando{--metric:var(--green)}.metric.restricao{--metric:var(--yellow)}.metric.mecanica,.metric.eletrica,.metric.preventiva{--metric:var(--orange)}.metric.indisponivel{--metric:var(--red)}.metric.substituicao{--metric:#c3cbd1}.metric.disponivel{--metric:#42c985}.metric.total{--metric:var(--blue)}
-.filter-list{display:none;margin-top:9px;padding:13px;background:#111b24;border:1px solid var(--line);border-radius:12px}
-.filter-list h3{margin:0 0 10px;font-size:13px}
-.chip-list{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:#22313d;border:1px solid #3a4b58;color:#eaf0f4;padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:800;min-height:42px}
-.map-panel{margin-top:19px;padding:14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,#131e28,#0e161e);box-shadow:0 15px 40px #0002}
-.map-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
-.map-title h2{margin:0;font-size:15px}
-.map-title p{color:var(--muted);font-size:12px;margin:4px 0 0}
-.legend{display:flex;gap:10px;flex-wrap:wrap;color:#aebcc6;font-size:10px;margin:12px 0}
-.legend span{display:flex;align-items:center;gap:5px}
-.swatch{width:8px;height:8px;border-radius:2px;display:inline-block}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
-.search-wrap{position:relative}
-.search-wrap input{width:100%;height:48px;padding:0 13px 0 40px;border:1px solid #3b4d59;border-radius:10px;background:#0b131a;color:#fff;outline:none}
-.search-wrap:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:25px;color:#9aabb7}
-.search-wrap input:focus{border-color:var(--green)}
-.quick-button{min-height:48px;padding:0 14px;border:0;border-radius:10px;background:#09894c;color:white;font-weight:850;cursor:pointer}
-.generator-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.generator{--status:var(--green);min-width:0;position:relative;padding:10px 8px 12px;border:1px solid #344653;border-radius:12px;background:linear-gradient(145deg,#263744,#17232d 65%,#111a22);cursor:pointer;overflow:hidden;box-shadow:inset 0 1px #ffffff08,0 5px 12px #0002;color:var(--text);text-align:center}
-.generator:active{transform:scale(.97)}
-.generator:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--status)}
-.generator.status-operando{--status:var(--green)}.generator.status-restricao{--status:var(--yellow)}.generator.status-mecanica,.generator.status-eletrica,.generator.status-preventiva{--status:var(--orange)}.generator.status-indisponivel{--status:var(--red)}.generator.status-substituicao{--status:#b7c0c7}.generator.status-disponivel{--status:#42c985}
-.gen-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.gen-tag{font-size:8px;font-weight:900;letter-spacing:.5px;color:#a9bac5}
-.gen-led{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:var(--status);box-shadow:0 0 9px var(--status)}
-.engine{height:43px;display:flex;align-items:center;justify-content:center;margin:5px 0;position:relative}
-.engine-body{width:72%;height:26px;border:2px solid #71838e;border-radius:4px;background:linear-gradient(180deg,#667985,#344753 45%,#24333d);position:relative;box-shadow:inset 0 2px 4px #fff2,0 4px 0 #0b1117}
-.engine-body:before{content:"";position:absolute;left:5px;right:5px;top:-7px;height:6px;border:2px solid #71838e;border-bottom:0;border-radius:3px 3px 0 0;background:#4b606c}
-.engine-body:after{content:"";position:absolute;left:7px;right:7px;top:5px;height:10px;background:repeating-linear-gradient(90deg,#1b2932 0 4px,#8798a1 4px 7px);border:1px solid #24333d}
-.engine-side{position:absolute;right:7%;top:11px;width:9px;height:23px;border:2px solid #7e909a;border-radius:2px;background:#40535f}
-.engine-base{position:absolute;bottom:1px;width:82%;height:4px;border-radius:2px;background:#526671}
-.engine-foot{position:absolute;bottom:0;width:6px;height:5px;background:#72848f}
-.engine-foot.left{left:15%}.engine-foot.right{right:15%}
-.gen-number{font-size:21px;font-weight:900;line-height:1.1}
-.gen-code{font-size:10px;color:#a8b7c1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gen-status{margin-top:8px;padding:6px 3px;border-radius:5px;background:#0b1218;color:var(--status);font-size:9px;font-weight:900;white-space:normal;overflow-wrap:anywhere;min-height:28px;display:grid;place-items:center}
-.gen-count{position:absolute;right:6px;top:29px;min-width:20px;height:20px;padding:0 4px;display:grid;place-items:center;border-radius:6px;background:#e5a52d;color:#17130b;font-size:11px;font-weight:900;z-index:1}
-.plant-bank{display:grid;gap:10px;align-items:start}
-.plant-bank.superior{grid-template-columns:repeat(6,minmax(0,1fr))}
-.plant-bank.inferior{grid-template-columns:repeat(4,minmax(0,1fr))}
-.plant-label{grid-column:1/-1;color:#a9bac5;font-size:10px;font-weight:900;letter-spacing:1px;padding:9px 10px;background:linear-gradient(90deg,#243744,#121c26);border-left:4px solid var(--green);border-radius:5px}
-.plant-column{display:flex;flex-direction:column;gap:9px;min-width:0}
-.plant-bank .generator{width:100%}
-.footer-panel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#111b24;color:#9cabb6;font-size:11px}
-.footer-panel strong{color:#edf3f7}
-.modal{display:none;position:fixed;inset:0;background:#02070bd9;backdrop-filter:blur(5px);z-index:99;align-items:center;justify-content:center;padding:12px}
-.modal-content{width:min(600px,100%);max-height:94dvh;overflow:auto;border:1px solid #425766;border-radius:16px;background:linear-gradient(155deg,#182632,#0e161e);box-shadow:0 25px 90px #000a;padding:18px}
-.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:13px}
-.modal-head h2{font-size:21px;margin:0}
-.modal-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
-.xbtn{border:1px solid var(--line);background:#202f3b;color:white;border-radius:9px;padding:10px 13px;cursor:pointer;min-width:44px;min-height:44px}
-.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.info-box{padding:11px;background:#0b131a;border:1px solid #2a3b47;border-radius:9px;overflow-wrap:anywhere}
-.info-box small{display:block;color:#90a2af;font-size:10px;font-weight:800;letter-spacing:.5px}
-.info-box strong{display:block;margin-top:4px;font-size:13px}
-.field{display:block;color:#c2ced6;font-size:12px;font-weight:800;margin:13px 0}
-.field input,.field textarea,.field select{display:block;width:100%;margin-top:6px;padding:13px;border-radius:9px;border:1px solid #3b4d59;background:#0b131a;color:#eef4f7;font:inherit;font-size:16px;outline:none}
-.field input,.field select{min-height:48px}
-.field textarea{min-height:130px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#28b773;box-shadow:0 0 0 3px #20b26b22}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.btn{border:1px solid #3a4b58;border-radius:9px;padding:13px 11px;font-weight:850;cursor:pointer;color:white;background:#273945;min-height:47px}
-.btn:disabled{opacity:.55;cursor:wait}
-.btn.primary{background:#09894c;border-color:#09894c}.btn.blue{background:#236cc1}.btn.danger{background:#a62b34;border-color:#a62b34}.btn.full{width:100%;margin-top:9px}
-.history-item{padding:13px;margin-top:10px;border:1px solid #30424e;border-radius:10px;background:#111b24}
-.history-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#94a7b3;font-size:11px;flex-wrap:wrap}
-.history-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;color:#e1e8ed}
-.history-item strong{color:#f3f7fa}
-.level{display:inline-block;padding:5px 8px;border-radius:5px;font-size:10px;font-weight:900;background:#3c2c16;color:#ffd36b}
-.level.CRÍTICO{background:#5b2026;color:#ffb5b5}.level.ALTO{background:#542d18;color:#ffc18d}.level.BAIXO{background:#173d2c;color:#8af0b5}
-.empty{text-align:center;color:#91a2b1;padding:22px 12px;border:1px dashed #3b4d59;border-radius:10px;margin-top:12px}
-.notice{color:#91a2b1;font-size:11px;margin-top:10px}
-.loading{color:#9fb0bb;text-align:center;padding:20px}
-.status-message{font-size:12px;color:#aabac5;margin-top:8px;min-height:17px}
-.hidden{display:none!important}
-@media(max-width:900px){.app{padding:10px}.topbar{padding:13px}.summary{grid-template-columns:repeat(4,minmax(0,1fr))}.generator-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.plant-bank.superior{grid-template-columns:repeat(6,minmax(130px,1fr));min-width:840px}.plant-bank.inferior{grid-template-columns:repeat(4,minmax(130px,1fr));min-width:560px}.map-panel{padding:10px}}
-@media(max-width:600px){.app{padding:8px}.topbar{border-radius:12px;padding:11px}.brand{gap:9px}.brand-mark{width:39px;height:39px;font-size:21px}.eyebrow{font-size:8px;letter-spacing:1px}.brand h1{font-size:17px}.brand p{font-size:10px}.live{display:none}.section-head{margin-top:17px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{min-height:69px;padding:10px}.metric .n{font-size:23px}.metric .label{font-size:9px}.tools{grid-template-columns:1fr}.quick-button{width:100%}.generator-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.generator{padding:11px 8px 13px}.gen-number{font-size:23px}.gen-tag{font-size:9px}.gen-status{font-size:10px;min-height:32px}.engine{height:47px}.engine-body{height:29px}.engine-body:after{height:12px}.map-title{margin-bottom:8px}.legend{gap:8px}.footer-panel{align-items:flex-start;flex-direction:column}.modal{padding:0;align-items:flex-end}.modal-content{width:100%;max-height:95dvh;border-radius:17px 17px 0 0;padding:16px;border-bottom:0}.actions{grid-template-columns:1fr}.info{grid-template-columns:1fr 1fr}}
-@media(max-width:350px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.gen-number{font-size:20px}.gen-code{font-size:9px}}
-</style>
+  <base target="_blank">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6f4;
+      color: #26352c;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 16px;
+      padding: 35px;
+      text-align: center;
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
+      border-top: 6px solid #168447;
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: bold;
+      color: #168447;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin-bottom: 12px;
+      color: #174d32;
+    }
+
+    .descricao {
+      color: #6b756e;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .botao {
+      display: inline-block;
+      background: #168447;
+      color: white;
+      text-decoration: none;
+      padding: 16px 28px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    .botao:hover {
+      background: #106536;
+      transform: translateY(-2px);
+    }
+
+    .rodape {
+      margin-top: 30px;
+      font-size: 11px;
+      color: #9aa39c;
+    }
+  </style>
 </head>
+
 <body>
-<div class="app">
-<header class="topbar">
-  <div class="brand"><div class="brand-mark">⚙</div><div><div class="eyebrow">OLIVEIRA ENERGIA · OPERAÇÃO</div><h1>GESTÃO DE OCORRÊNCIAS</h1><p>UTE Maués · Uso operacional em campo</p></div></div>
-  <div class="live"><span class="dot"></span><span id="syncLabel">Conectando...</span></div>
-</header>
 
-<section>
-  <div class="section-head"><div><h2>RESUMO OPERACIONAL</h2><p id="dataPainel">Carregando dados...</p></div></div>
-  <div class="summary">
-    <button class="metric operando" onclick="mostrarListaStatus('OPERANDO')"><div class="n" id="qtd-operando">0</div><div class="label">● OPERANDO</div></button>
-    <button class="metric restricao" onclick="mostrarListaStatus('OPERANDO COM RESTRIÇÃO')"><div class="n" id="qtd-restricao">0</div><div class="label">● COM RESTRIÇÃO</div></button>
-    <button class="metric mecanica" onclick="mostrarListaStatus('MANUTENÇÃO MECÂNICA')"><div class="n" id="qtd-mecanica">0</div><div class="label">● MANUT. MECÂNICA</div></button>
-    <button class="metric eletrica" onclick="mostrarListaStatus('MANUTENÇÃO ELÉTRICA')"><div class="n" id="qtd-eletrica">0</div><div class="label">● MANUT. ELÉTRICA</div></button>
-    <button class="metric preventiva" onclick="mostrarListaStatus('PREVENTIVA')"><div class="n" id="qtd-preventiva">0</div><div class="label">● PREVENTIVA</div></button>
-    <button class="metric indisponivel" onclick="mostrarListaStatus('INDISPONÍVEL')"><div class="n" id="qtd-indisponivel">0</div><div class="label">● INDISPONÍVEL</div></button>
-    <button class="metric substituicao" onclick="mostrarListaStatus('SUBSTITUIÇÃO')"><div class="n" id="qtd-substituicao">0</div><div class="label">● SUBSTITUIÇÃO</div></button>
-    <button class="metric disponivel" onclick="mostrarListaStatus('DISPONÍVEL')"><div class="n" id="qtd-disponivel">0</div><div class="label">● DISPONÍVEL</div></button>
-    <button class="metric total" onclick="document.getElementById('listaStatus').style.display='none'"><div class="n">60</div><div class="label">TOTAL DE UGD</div></button>
+  <div class="container">
+
+    <div class="logo">OLIVEIRA ENERGIA</div>
+
+    <h1>Biblioteca de Modelos de OS</h1>
+
+    <p class="descricao">
+      Sistema de consulta e gerenciamento de modelos
+      para preenchimento de Ordens de Serviço.
+      <br>
+      Consulte, cadastre, edite e organize os modelos.
+    </p>
+
+    <a
+      class="botao"
+      href="https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec"
+      target="_blank">
+      ACESSAR BIBLIOTECA DE OS
+    </a>
+
+    <div class="rodape">
+      UTE MAUÉS | SISTEMA DE GESTÃO OPERACIONAL
+    </div>
+
   </div>
-  <div class="filter-list" id="listaStatus"></div>
-</section>
 
-<section class="map-panel">
-  <div class="map-title"><div><h2>▦ GRUPOS GERADORES</h2><p>Pesquise uma UGD ou selecione no mapa para abrir o registro.</p></div></div>
-  <div class="tools">
-    <div class="search-wrap"><input id="buscaUGD" type="search" placeholder="Buscar UGD ou identificação..." autocomplete="off" oninput="filtrarUGDs()"></div>
-    <button class="quick-button" onclick="abrirRegistroRapido()">＋ Nova ocorrência</button>
-  </div>
-  <div class="status-message" id="resultadoBusca"></div>
-  <div class="legend"><span><i class="swatch" style="background:var(--green)"></i>Operando</span><span><i class="swatch" style="background:var(--yellow)"></i>Restrição</span><span><i class="swatch" style="background:var(--orange)"></i>Manutenção</span><span><i class="swatch" style="background:var(--red)"></i>Indisponível</span><span><i class="swatch" style="background:#b7c0c7"></i>Substituição</span></div>
-  <div class="generator-grid" id="generatorGrid"></div>
-  <div class="footer-panel"><span><strong>60 EQUIPAMENTOS</strong> · UTE Maués</span><span id="estadoConexao">Os dados operacionais dependem de conexão com o servidor.</span></div>
-</section>
-</div>
-
-<div class="modal" id="modal" onclick="if(event.target===this)fecharModal()"><div class="modal-content" id="modalConteudo"></div></div>
-
-<script>
-const API="https://script.google.com/macros/s/AKfycbxS3H4OIXRNieWyHZUP5s9yyXIDp9vpVQerZURePcGPBwaZBREUF9V1R1O2YzcxfoZS/exec";
-const API_DIARIA="https://script.google.com/macros/s/AKfycbxoxLnAScsxPTTiXl8cvImcscydWU_NiQ7whDatH-wyEkywOvvVplSfJ9JERYE4HqqN/exec";
-const CACHE_KEY="UTE_MAUES_DADOS_DIARIOS_V2",CACHE_TIME_KEY="UTE_MAUES_DADOS_DIARIOS_HORA_V2";
-let ugdSelecionada="",statusAtuais={},dadosDiariosCache={},contadores={},carregandoGestao=false,atualizacaoGestaoEmAndamento={};
-
-const statusUGD=["OPERANDO","OPERANDO COM RESTRIÇÃO","MANUTENÇÃO MECÂNICA","MANUTENÇÃO ELÉTRICA","PREVENTIVA","INDISPONÍVEL","SUBSTITUIÇÃO","DISPONÍVEL"];
-const mapaCodigos={
-"01":"550-0024R","02":"550-0028R","03":"550-0562","04":"550-0589","05":"550-0184","06":"550-0597","07":"550-0142","08":"550-0590","09":"550-0565","10":"550-0176","11":"550-0591","12":"550-0598","13":"550-0566","14":"550-0027R","15":"550-0476","16":"550-0471","17":"550-0601","18":"550-0305","19":"550-0592","20":"550-0599","21":"550-0593","22":"550-05125R","23":"550-0581","24":"550-0600","25":"550-0302R1","26":"360-0015","27":"550-0366","28":"550-0594","29":"550-0241R","30":"550-0302R","31":"550-0367","32":"550-0344R","33":"550-0482","34":"550-0209R","35":"550-0563","36":"550-0596","37":"550-0251R","38":"550-0582","39":"550-0025R","40":"625-0038","41":"550-0517","42":"550-0515","43":"550-0518","44":"550-0609R","45":"550-0104R","46":"550-0321R","47":"550-0602","48":"550-0515","49":"625-0019","50":"550-0297R","51":"625-0017","52":"550-0038R","53":"550-0715","54":"550-0583","55":"1808201","56":"1808203","57":"1808198","58":"1808199","59":"1808205","60":"1808200"};
-
-function pad(n){return String(n).padStart(2,"0")}
-function dataHoje(){return new Date().toLocaleDateString("pt-BR")}
-function statusClass(s){s=String(s||"").trim().toUpperCase();if(s==="OPERANDO COM RESTRIÇÃO")return"status-restricao";if(s==="MANUTENÇÃO MECÂNICA")return"status-mecanica";if(s==="MANUTENÇÃO ELÉTRICA")return"status-eletrica";if(s==="PREVENTIVA")return"status-preventiva";if(s==="INDISPONÍVEL")return"status-indisponivel";if(s==="SUBSTITUIÇÃO")return"status-substituicao";if(s==="DISPONÍVEL")return"status-disponivel";return"status-operando"}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
-function criarCartaoGerador(numero){
- const n=pad(numero),codigo=mapaCodigos[n]||"Identificação não informada";
- return `<button class="generator status-operando" id="ugd-${n}" data-ugd="${n}" data-code="${safe(codigo)}" onclick="abrirUGD('${n}')" aria-label="Abrir UGD-${n}">
- <div class="gen-top"><span class="gen-tag">GRUPO GERADOR</span><span class="gen-led"></span></div>
- <div class="engine"><div class="engine-body"></div><div class="engine-side"></div><div class="engine-base"></div><div class="engine-foot left"></div><div class="engine-foot right"></div></div>
- <div class="gen-number">UGD-${n}</div><div class="gen-code" title="${safe(codigo)}">${safe(codigo)}</div>
- <div class="gen-status" id="status-${n}">OPERANDO</div><span class="gen-count" id="cont-${n}" style="display:none">0</span></button>`;
-}
-function createGenerators(){
- let html="";
- for(let i=1;i<=60;i++)html+=criarCartaoGerador(i);
- document.getElementById("generatorGrid").innerHTML=html;
-}
-function filtrarUGDs(){
- const q=document.getElementById("buscaUGD").value.trim().toLowerCase();
- let visiveis=0;
- document.querySelectorAll(".generator").forEach(el=>{
-  const texto=(el.dataset.ugd+" "+el.dataset.code+" "+(statusAtuais[el.dataset.ugd]||"")).toLowerCase();
-  const mostra=!q||texto.includes(q);
-  el.style.display=mostra?"":"none";
-  if(mostra)visiveis++;
- });
- document.getElementById("resultadoBusca").textContent=q?visiveis+" equipamento(s) encontrado(s)": "Toque em uma UGD para registrar ou consultar ocorrências.";
-}
-function carregarCacheLocal(){try{const raw=localStorage.getItem(CACHE_KEY);if(raw)dadosDiariosCache=JSON.parse(raw)||{}}catch(e){console.warn(e)}}
-function salvarCacheLocal(){try{localStorage.setItem(CACHE_KEY,JSON.stringify(dadosDiariosCache));localStorage.setItem(CACHE_TIME_KEY,String(Date.now()))}catch(e){}}
-function aplicarStatus(numero,nome){
- numero=pad(numero);
- const s=statusUGD.find(x=>x.toUpperCase()===String(nome||"").trim().toUpperCase())||"OPERANDO";
- const el=document.getElementById("ugd-"+numero),txt=document.getElementById("status-"+numero);
- if(!el)return;
- el.className="generator "+statusClass(s);
- if(txt)txt.textContent=s;
- statusAtuais[numero]=s;
-}
-function atualizarPainel(){
- const c={};statusUGD.forEach(s=>c[s]=0);
- Object.values(statusAtuais).forEach(s=>{if(c[s]!==undefined)c[s]++});
- const ids={"OPERANDO":"operando","OPERANDO COM RESTRIÇÃO":"restricao","MANUTENÇÃO MECÂNICA":"mecanica","MANUTENÇÃO ELÉTRICA":"eletrica","PREVENTIVA":"preventiva","INDISPONÍVEL":"indisponivel","SUBSTITUIÇÃO":"substituicao","DISPONÍVEL":"disponivel"};
- Object.entries(ids).forEach(([s,id])=>document.getElementById("qtd-"+id).textContent=c[s]||0);
- document.getElementById("dataPainel").textContent="Atualizado em "+dataHoje()+" às "+new Date().toLocaleTimeString("pt-BR");
- document.getElementById("syncLabel").textContent="Sincronizado · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
- filtrarUGDs();
-}
-function atualizarStatusComCache(){Object.entries(dadosDiariosCache).forEach(([n,d])=>{if(d&&d.diario)aplicarStatus(n,d.diario.status||"OPERANDO")});atualizarPainel()}
-async function buscarDadosDiarios(numero,forcar=false){
- numero=pad(numero);
- if(!forcar&&dadosDiariosCache[numero]!==undefined)return dadosDiariosCache[numero];
- if(atualizacaoGestaoEmAndamento[numero])return atualizacaoGestaoEmAndamento[numero];
- const req=(async()=>{
-  try{
-   const r=await fetch(API_DIARIA+"?tipo=ugd&ugd=UGD-"+numero+"&data="+encodeURIComponent(dataHoje()),{cache:"no-store"});
-   if(!r.ok)throw Error("HTTP "+r.status);
-   const d=await r.json();dadosDiariosCache[numero]=d;salvarCacheLocal();
-   if(d&&d.diario)aplicarStatus(numero,d.diario.status||"OPERANDO");
-   atualizarPainel();
-   if(ugdSelecionada===numero&&document.getElementById("modal").style.display==="flex"&&document.getElementById("modalConteudo").dataset.view==="home")renderHome(d);
-   return d;
-  }catch(e){console.warn("Gestão Diária UGD-"+numero,e);document.getElementById("estadoConexao").textContent="Sem atualização confirmada do servidor. Verifique a conexão.";return dadosDiariosCache[numero]??null}
-  finally{delete atualizacaoGestaoEmAndamento[numero]}
- })();
- atualizacaoGestaoEmAndamento[numero]=req;return req;
-}
-async function carregarStatus(){
- if(carregandoGestao)return;
- carregandoGestao=true;
- try{await Promise.allSettled(Array.from({length:60},(_,i)=>buscarDadosDiarios(pad(i+1),true)));atualizarPainel()}
- finally{carregandoGestao=false}
-}
-async function carregarContadores(){
- try{
-  const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
-  const lista=await r.json();contadores={};
-  (Array.isArray(lista)?lista:[]).forEach(item=>{if(!item.ugd)return;const n=String(item.ugd).replace("UGD-","").padStart(2,"0");contadores[n]=(contadores[n]||0)+1});
-  for(let i=1;i<=60;i++){const n=pad(i),el=document.getElementById("cont-"+n),q=contadores[n]||0;if(el){el.textContent=q;el.style.display=q?"grid":"none"}}
-  document.getElementById("estadoConexao").textContent="Contadores atualizados · "+new Date().toLocaleTimeString("pt-BR");
- }catch(e){console.warn("Contadores:",e);document.getElementById("estadoConexao").textContent="Não foi possível atualizar os contadores. Verifique a conexão."}
-}
-function mostrarListaStatus(status){
- const box=document.getElementById("listaStatus");
- if(box.style.display==="block"&&box.dataset.status===status){box.style.display="none";return}
- box.dataset.status=status;
- const nums=Object.keys(statusAtuais).filter(n=>statusAtuais[n]===status).sort((a,b)=>+a-+b);
- box.style.display="block";
- box.innerHTML=`<h3>${safe(status)} · ${nums.length} equipamento(s)</h3><div class="chip-list">${nums.length?nums.map(n=>`<button class="chip" onclick="abrirUGD('${n}')">UGD-${n}</button>`).join(""):'<div class="empty">Nenhuma UGD nesta condição.</div>'}</div>`;
- box.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-function openModal(){document.getElementById("modal").style.display="flex";document.body.style.overflow="hidden"}
-function fecharModal(){document.getElementById("modal").style.display="none";document.body.style.overflow=""}
-function modalHead(title,subtitle=""){return `<div class="modal-head"><div><h2>${title}</h2><p>${subtitle}</p></div><button class="xbtn" onclick="fecharModal()" aria-label="Fechar">✕</button></div>`}
-function renderHome(d){
- const diario=d&&d.diario?d.diario:{},s=diario.status||statusAtuais[ugdSelecionada]||"OPERANDO";
- document.getElementById("modalConteudo").dataset.view="home";
- document.getElementById("modalConteudo").innerHTML=modalHead("UGD-"+ugdSelecionada,"Grupo gerador · "+(mapaCodigos[ugdSelecionada]||"Identificação não informada"))+
- `<div class="info"><div class="info-box"><small>STATUS OPERACIONAL</small><strong style="color:var(--status)">${safe(s)}</strong></div><div class="info-box"><small>OCORRÊNCIAS REGISTRADAS</small><strong>${contadores[ugdSelecionada]||0}</strong></div><div class="info-box"><small>IDENTIFICAÇÃO</small><strong>${safe(mapaCodigos[ugdSelecionada]||"Não informada")}</strong></div></div>
- <div class="actions"><button class="btn primary" onclick="registrarOcorrencia()">＋ Registrar ocorrência</button><button class="btn" onclick="verHistorico()">▤ Histórico de ocorrências</button><button class="btn blue" onclick="buscarDadosDiarios('${ugdSelecionada}',true).then(d=>renderHome(d))">↻ Atualizar status</button></div>
- <div class="notice">A gravação depende da resposta do servidor. Aguarde a confirmação antes de fechar.</div>`;
-}
-async function abrirUGD(numero){
- ugdSelecionada=pad(numero);openModal();
- document.getElementById("modalConteudo").dataset.view="home";
- renderHome(dadosDiariosCache[ugdSelecionada]);
- const d=await buscarDadosDiarios(ugdSelecionada,true);
- if(d&&document.getElementById("modalConteudo").dataset.view==="home")renderHome(d);
-}
-function abrirRegistroRapido(){
- const valor=document.getElementById("buscaUGD").value.trim().toUpperCase().replace("UGD-","");
- if(!valor){alert("Pesquise ou selecione uma UGD antes de registrar a ocorrência.");document.getElementById("buscaUGD").focus();return}
- const numero=valor.padStart(2,"0");
- if(!mapaCodigos[numero]){alert("Não encontrei essa UGD. Informe um número entre 01 e 60.");return}
- ugdSelecionada=numero;openModal();registrarOcorrencia();
-}
-function registrarOcorrencia(){
- document.getElementById("modalConteudo").dataset.view="form";
- const hoje=new Date(),data=hoje.getFullYear()+"-"+pad(hoje.getMonth()+1)+"-"+pad(hoje.getDate());
- document.getElementById("modalConteudo").innerHTML=modalHead("Nova ocorrência","UGD-"+ugdSelecionada+" · "+(mapaCodigos[ugdSelecionada]||""))+
- `<label class="field">Data e hora<input id="data" type="datetime-local" value="${data}T${pad(hoje.getHours())}:${pad(hoje.getMinutes())}" required></label>
- <label class="field">Colaborador<input id="colaborador" placeholder="Nome do colaborador" maxlength="120" autocomplete="name" required></label>
- <label class="field">Nível da ocorrência<select id="nivel"><option value="BAIXO">Baixo</option><option value="MÉDIO" selected>Médio</option><option value="ALTO">Alto</option><option value="CRÍTICO">Crítico</option></select></label>
- <label class="field">Descrição da ocorrência<textarea id="descricao" placeholder="O que foi observado? Informe o defeito, condição ou atividade..." required></textarea></label>
- <button id="btnSalvar" class="btn primary full" onclick="salvarOcorrencia()">✓ Salvar ocorrência</button>
- <button class="btn full" onclick="abrirUGD('${ugdSelecionada}')">Cancelar</button>
- <div id="mensagemSalvar" class="status-message">Confira os dados antes de salvar.</div>`;
-}
-async function salvarOcorrencia(){
- const botao=document.getElementById("btnSalvar"),data=document.getElementById("data").value,colaborador=document.getElementById("colaborador").value.trim(),descricao=document.getElementById("descricao").value.trim(),nivel=document.getElementById("nivel").value;
- if(!data||!colaborador||!descricao){alert("Preencha a data, o colaborador e a descrição.");return}
- botao.disabled=true;botao.textContent="Enviando registro...";
- const msg=document.getElementById("mensagemSalvar");if(msg)msg.textContent="Aguardando confirmação do servidor...";
- const payload={tipo:"ocorrencia",ugd:"UGD-"+ugdSelecionada,data,colaborador,descricao,nivel};
- try{
-  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-  const t=await r.text();let out;try{out=JSON.parse(t)}catch{throw Error("Resposta inválida do servidor.")}
-  if(!r.ok||!out||out.sucesso!==true)throw Error(out&&out.mensagem||"O servidor não confirmou o registro.");
-  alert("Ocorrência registrada com sucesso.");
-  await carregarContadores();await verHistorico();
- }catch(e){
-  console.error(e);
-  if(msg)msg.textContent="Não foi possível confirmar o salvamento. Verifique a conexão antes de tentar novamente.";
-  alert("Não foi possível confirmar o salvamento: "+e.message+"\n\nO registro não deve ser considerado salvo sem confirmação do servidor.");
-  botao.disabled=false;botao.textContent="✓ Tentar salvar novamente";
- }
-}
-function formatarData(v){if(!v)return"Não informada";const d=new Date(v);return Number.isNaN(d.getTime())?safe(v):d.toLocaleString("pt-BR")}
-async function verHistorico(){
- const idView=ugdSelecionada;
- document.getElementById("modalConteudo").dataset.view="history";
- document.getElementById("modalConteudo").innerHTML=modalHead("Histórico de ocorrências","UGD-"+idView)+`<div class="loading">Carregando registros...</div>`;
- try{
-  const r=await fetch(API+"?ugd=UGD-"+encodeURIComponent(idView),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
-  const lista=await r.json();let html=modalHead("Histórico de ocorrências","UGD-"+idView);
-  if(!Array.isArray(lista)||!lista.length)html+=`<div class="empty">Nenhuma ocorrência registrada para esta UGD.</div>`;
-  else html+=lista.slice().reverse().map(item=>{
-   const nivel=String(item.nivel||"NÍVEL NÃO INFORMADO").toUpperCase();
-   return `<article class="history-item"><div class="history-meta"><span>${safe(formatarData(item.data))}</span><span class="level ${safe(nivel)}">${safe(nivel)}</span></div><p><strong>Colaborador:</strong> ${safe(item.colaborador||"Não informado")}</p><p>${safe(item.descricao||"")}</p><div class="notice">Registro ID: ${safe(item.id||"não disponibilizado pela API")}</div>${item.id?`<button class="btn danger full" onclick="excluirOcorrencia(this.dataset.id)" data-id="${safe(item.id)}">✓ Solucionado · Remover registro</button>`:`<div class="notice">Sem ID retornado pela API; não é possível remover com segurança.</div>`}</article>`;
-  }).join("");
-  html+=`<button class="btn primary full" onclick="registrarOcorrencia()">＋ Nova ocorrência</button><button class="btn full" onclick="abrirUGD('${idView}')">Voltar ao grupo gerador</button>`;
-  document.getElementById("modalConteudo").innerHTML=html;
- }catch(e){
-  document.getElementById("modalConteudo").innerHTML=modalHead("Histórico indisponível","UGD-"+idView)+`<div class="empty">Não foi possível carregar o histórico. Verifique a conexão e tente novamente.</div><button class="btn full" onclick="verHistorico()">Tentar novamente</button><button class="btn full" onclick="abrirUGD('${idView}')">Voltar</button>`;
- }
-}
-async function excluirOcorrencia(id){
- if(!id)return;
- if(!confirm("Confirma que o problema foi solucionado e deseja remover esta ocorrência do histórico? Esta ação não poderá ser desfeita."))return;
- try{
-  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"remover_ocorrencia",acao:"remover",id:String(id),ugd:"UGD-"+ugdSelecionada})});
-  const t=await r.text();let out;try{out=JSON.parse(t)}catch{throw Error("Resposta inválida do servidor.")}
-  if(!r.ok||!out||out.sucesso!==true)throw Error(out&&out.mensagem||"A API não confirmou a remoção. Verifique se o Apps Script aceita tipo remover_ocorrencia.");
-  alert("Ocorrência removida do histórico.");await carregarContadores();await verHistorico();
- }catch(e){console.error(e);alert("Não foi possível confirmar a remoção.\n\n"+e.message)}
-}
-
-createGenerators();
-carregarCacheLocal();
-atualizarStatusComCache();
-carregarContadores();
-carregarStatus();
-setInterval(()=>{carregarStatus();carregarContadores()},60000);
-</script>
 </body>
 </html>
